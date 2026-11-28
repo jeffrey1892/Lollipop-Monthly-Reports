@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import type { EventRow, LeadRow, NeedRow, NoteRow, ParticipantRow, Snapshot } from "./types";
 import { leadsLocked, noteVisibleTo, canSeeDrafts } from "./access";
+import { byFirstName } from "./order";
 
 // sign_in_until comes back as a plain YYYY-MM-DD string.
 const EVENT_COLS = sql`*, to_char(sign_in_until, 'YYYY-MM-DD') as sign_in_until`;
@@ -85,12 +86,12 @@ export async function nextPresentationOrder(eventId: string): Promise<number> {
   return Number(rows[0]?.next ?? 1);
 }
 
-/** Participants who have a need, in speaking order. */
+/** Participants who have a need, in speaking order: alphabetical by first name. */
 export function presenters(participants: ParticipantRow[], needs: NeedRow[]): ParticipantRow[] {
   const withNeed = new Set(needs.map((n) => n.participant_id));
   return participants
     .filter((p) => withNeed.has(p.id) && p.role !== "guest")
-    .sort((a, b) => a.presentation_order - b.presentation_order || +a.created_at - +b.created_at);
+    .sort(byFirstName);
 }
 
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);

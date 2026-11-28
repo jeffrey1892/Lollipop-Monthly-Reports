@@ -143,7 +143,7 @@ test("register → sign in by email → offer and rate leads → notes → Power
   expect(slide(3)).not.toContain("3/3"); // leads aren't shown in the deck
 
   // 10b. With email not set up, there's no "Email it to me" button, just a note to download and forward.
-  await expect(fac.getByText(/Email isn't set up yet, so download the deck and forward it yourself/)).toBeVisible();
+  await expect(fac.getByText(/Email isn't set up yet, so the deck downloads and you can forward it yourself/)).toBeVisible();
   await expect(fac.getByRole("button", { name: /Email it to/ })).toHaveCount(0);
 
   // 11. Close the session; summaries send automatically after the delay, exactly once.

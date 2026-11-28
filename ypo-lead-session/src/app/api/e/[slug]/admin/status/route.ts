@@ -29,7 +29,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
         current_presenter_id = coalesce(current_presenter_id, (
           select p.id from participants p join needs n on n.participant_id = p.id
           where p.event_id = ${e.id} and p.role <> 'guest' and ${status} = 'live'
-          order by p.presentation_order, p.created_at limit 1))
+          order by lower(p.name) limit 1))
       where id = ${e.id}`;
   }
   await broadcastChange(slug);

@@ -99,6 +99,14 @@ describe("PowerPoint data", () => {
   });
 });
 
+describe("speaking order", () => {
+  it("is alphabetical by first name, whatever order people registered in", () => {
+    const people = [P("z", "Zoe Adams", 1), P("m", "mike Brown", 2), P("a", "Aaron Zed", 3)];
+    const needs = people.map((p, i) => N(`n${i}`, p.id, "need"));
+    expect(slideData({ participants: people, needs }).map((s) => `${s.number}. ${s.name}`)).toEqual(["1. Aaron Zed", "2. mike Brown", "3. Zoe Adams"]);
+  });
+});
+
 describe("PowerPoint layout", () => {
   it("Up next uses first name and last initial", () => {
     expect(shortName("Hannah Okafor")).toBe("Hannah O.");

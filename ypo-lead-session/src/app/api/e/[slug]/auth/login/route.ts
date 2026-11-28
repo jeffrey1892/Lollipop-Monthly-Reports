@@ -21,7 +21,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
     const prev = await readSession();
     const keepPin = !!prev && prev.eid === event.id && prev.email === email && prev.pin;
     await writeSession({ eid: event.id, pid: participant.id, email, pin: keepPin }, sessionExpiry(await signInEndsAt(event.id)));
-    return NextResponse.json({ ok: true, next: isAdminEmail(email) && !keepPin ? `/e/${slug}/admin` : `/e/${slug}/live` });
+    return NextResponse.json({ ok: true, next: isAdminEmail(email) ? `/e/${slug}/admin` : `/e/${slug}/live` });
   }
   if (isAdminEmail(email)) {
     await writeSession({ eid: event.id, pid: null, email, pin: false }, sessionExpiry(await signInEndsAt(event.id)));

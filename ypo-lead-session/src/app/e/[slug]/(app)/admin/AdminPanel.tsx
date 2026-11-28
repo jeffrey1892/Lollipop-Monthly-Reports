@@ -4,6 +4,7 @@ import { CategoryBadge } from "@/components/bits";
 import { useEvent } from "@/components/EventProvider";
 import { api } from "@/lib/client/api";
 import { formatEventDate, formatTime, localParts, tzAbbrev } from "@/lib/format";
+import { byFirstName } from "@/lib/order";
 import { CATEGORIES, type Category, type EventStatus } from "@/lib/types";
 
 const STATUS_LABEL: Record<EventStatus, string> = {
@@ -151,7 +152,7 @@ function PowerPointCard() {
   const at = (iso: string) => `${formatTime(iso, tz)} ${tzAbbrev(iso, tz)}`;
   const emailOn = snap.viewer.emailEnabled;
   const deckLine = !emailOn
-    ? "Email isn't set up yet, so download the deck and forward it yourself. On a phone, tap Generate PowerPoint, then share the file from your downloads."
+    ? "Email isn't set up yet, so the deck downloads and you can forward it yourself. On a phone, tap Generate PowerPoint, then share the file from your downloads."
     : snap.event.deckSentAt
       ? `Emailed to the facilitator email(s) at ${at(snap.event.deckSentAt)} on ${formatEventDate(snap.event.deckSentAt, tz).replace(/, \d{4}$/, "")}.`
       : `It's also emailed automatically to the facilitator email(s) at ${at(snap.event.deckEmailAt)} on ${formatEventDate(snap.event.deckEmailAt, tz).replace(/, \d{4}$/, "")}, 30 minutes before the session.`;
@@ -164,20 +165,18 @@ function PowerPointCard() {
         An opening slide, the numbered speaking order, then one numbered slide per person ({people}) with their name, chapter and need, built from the data at the moment you click. Click again any time for the latest.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a className="btn btn-primary" href={`/api/e/${slug}/admin/pptx`}>
+        <a
+          className="btn btn-primary"
+          href={`/api/e/${slug}/admin/pptx`}
+          onClick={() => {
+            // One click: download the deck, and (when email is set up) email a copy too.
+            if (emailOn) void run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/pptx/email`, {})).message);
+          }}
+        >
           Generate PowerPoint
         </a>
-        {emailOn && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={busy}
-            onClick={() => run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/pptx/email`, {})).message)}
-          >
-            {busy ? "Sending…" : `Email it to ${snap.viewer.email}`}
-          </button>
-        )}
       </div>
+      {emailOn && <p className="mt-2 text-sm text-gray-700">📧 Each click downloads the deck and emails a copy to {snap.viewer.email}.</p>}
       <p className="mt-2 text-sm text-gray-700">📧 {deckLine}</p>
       {message && <p className="mt-1 text-sm text-green-700">{message}</p>}
       {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
@@ -348,7 +347,7 @@ function ParticipantsCard() {
   const [form, setForm] = useState<PForm>(emptyForm);
   const [adding, setAdding] = useState(false);
   const needBy = new Map(snap.needs.map((n) => [n.participantId, n]));
-  const list = snap.participants.filter((p) => p.role !== "guest").sort((a, b) => a.presentationOrder - b.presentationOrder);
+  const list = snap.participants.filter((p) => p.role !== "guest").sort(byFirstName);
   const guests = snap.participants.filter((p) => p.role === "guest");
 
   function startEdit(id: string) {
@@ -357,15 +356,6 @@ function ParticipantsCard() {
     setForm({ name: p.name, email: p.email ?? "", chapter: p.chapter, category: n?.category ?? "other", title: n?.title ?? "", description: n?.description ?? "" });
     setEditing(id);
     setAdding(false);
-  }
-
-  function move(id: string, dir: -1 | 1) {
-    const ids = list.map((p) => p.id);
-    const i = ids.indexOf(id);
-    const j = i + dir;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    void run(async () => void (await api(`/api/e/${slug}/admin/order`, { ids })));
   }
 
   const formFields = (
@@ -389,7 +379,7 @@ function ParticipantsCard() {
     <section className="card" aria-labelledby="people">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="people" className="text-lg font-bold">
-          Participants ({list.length}) · speaking order
+          Participants ({list.length}) · speaking order, A–Z by first name
         </h2>
         <button
           type="button"
@@ -475,12 +465,6 @@ function ParticipantsCard() {
                     )}
                   </div>
                   <div className="flex gap-1">
-                    <button type="button" className="btn btn-secondary px-3" onClick={() => move(p.id, -1)} disabled={busy || i === 0} aria-label={`Move ${p.name} up`}>
-                      ↑
-                    </button>
-                    <button type="button" className="btn btn-secondary px-3" onClick={() => move(p.id, 1)} disabled={busy || i === list.length - 1} aria-label={`Move ${p.name} down`}>
-                      ↓
-                    </button>
                     <button type="button" className="btn btn-secondary px-3" onClick={() => startEdit(p.id)}>
                       Edit
                     </button>

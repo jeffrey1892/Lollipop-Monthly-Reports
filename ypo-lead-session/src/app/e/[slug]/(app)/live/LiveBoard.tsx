@@ -5,6 +5,7 @@ import { useEvent } from "@/components/EventProvider";
 import { CheckLeadsPanel, LeadChips, OfferBox } from "@/components/leads";
 import { NotesBox } from "@/components/notes";
 import { api } from "@/lib/client/api";
+import { byFirstName } from "@/lib/order";
 
 export function LiveBoard({ projector }: { projector: boolean }) {
   const { snap, patch, refresh } = useEvent();
@@ -16,7 +17,7 @@ export function LiveBoard({ projector }: { projector: boolean }) {
 
   const needByOwner = useMemo(() => new Map(snap.needs.map((n) => [n.participantId, n])), [snap.needs]);
   const presenters = useMemo(
-    () => snap.participants.filter((p) => p.role !== "guest" && needByOwner.has(p.id)).sort((a, b) => a.presentationOrder - b.presentationOrder),
+    () => snap.participants.filter((p) => p.role !== "guest" && needByOwner.has(p.id)).sort(byFirstName),
     [snap.participants, needByOwner],
   );
 

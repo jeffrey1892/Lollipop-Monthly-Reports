@@ -12,7 +12,7 @@ export default async function RegisterPage({ params, searchParams }: { params: P
   const need = viewer?.participant ? await getNeedByParticipant(viewer.participant.id) : null;
   // Already registered with a need: skip the form and go straight to the app's home screen (with the menu).
   // They can still edit their need on the My Need tab.
-  if (viewer?.participant && need) redirect(`/e/${slug}/live`);
+  if (viewer?.participant && need) redirect(viewer.isAdminEmail ? `/e/${slug}/admin` : `/e/${slug}/live`);
   const initial = viewer?.participant
     ? {
         name: viewer.participant.name,
