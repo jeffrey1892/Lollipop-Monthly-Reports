@@ -128,11 +128,12 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
       slide.addText("No one has signed up yet.", { x: 0.6, y: 2, w: 9, h: 0.5, fontFace: FONT, fontSize: 20, italic: true, color: GRAY });
       return;
     }
-    // Spread names across columns (about 10 per column) so the list reads well from the back of the room.
-    const cols = Math.min(ORDER_COLUMNS, Math.max(1, Math.ceil(page.length / 10)));
+    // Columns: 1 for up to 10 people, 2 for up to 24, 3 beyond that, so the list reads well from the back of the room.
+    const cols = page.length <= 10 ? 1 : page.length <= 24 ? 2 : ORDER_COLUMNS;
     const perCol = Math.ceil(page.length / cols);
     const colW = (W - 1.2) / cols;
-    const size = perCol <= 8 ? 22 : perCol <= 10 ? 19 : 17;
+    // Smaller type with more columns, so each "12.  Name  ·  Chapter" stays on one line.
+    const size = cols >= 3 ? (perCol <= 10 ? 15 : 14) : cols === 2 ? (perCol <= 8 ? 22 : perCol <= 12 ? 18 : 16) : perCol <= 8 ? 22 : 19;
     for (let c = 0; c < cols; c++) {
       const chunk = page.slice(c * perCol, (c + 1) * perCol);
       slide.addText(
