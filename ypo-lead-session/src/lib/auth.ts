@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminEmail } from "./env";
+import { env, isAdminEmail } from "./env";
 import { getEventBySlug, getParticipant } from "./repo";
 import { readSession } from "./session";
 import type { EventRow, ParticipantRow } from "./types";
@@ -63,6 +63,7 @@ export function viewerSummary(v: Viewer) {
     isAdmin: v.isAdmin,
     isAdminEmail: v.isAdminEmail,
     showWalkthrough: !!v.participant && v.participant.walkthrough_seen_at === null,
+    emailEnabled: !env.emailMock,
   };
 }
 

@@ -28,8 +28,8 @@ export function buildCsv(type: CsvType, data: EventData): string {
       );
     case "leads":
       return toCsv(
-        ["need_owner", "lead_from", "strength", "source", "giver_note", "outreach_subject", "outreach_body"],
-        data.leads.map((l) => [needOwner.get(l.need_id), name.get(l.giver_participant_id), l.strength ?? "", l.source, l.giver_note, l.outreach_subject, l.outreach_body]),
+        ["need_owner", "lead_from", "owner_rating", "their_own_rating", "source", "giver_note", "outreach_subject", "outreach_body"],
+        data.leads.map((l) => [needOwner.get(l.need_id), name.get(l.giver_participant_id), l.strength ?? "", l.giver_strength ?? "", l.source, l.giver_note, l.outreach_subject, l.outreach_body]),
       );
     case "notes":
       // Facilitator export: shared notes only. Private notes stay private.

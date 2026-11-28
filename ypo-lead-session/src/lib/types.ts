@@ -60,7 +60,8 @@ export interface LeadRow {
   id: string;
   need_id: string;
   giver_participant_id: string;
-  strength: number | null;
+  strength: number | null; // the need owner's rating, 3 (strong) to 1 (weak)
+  giver_strength: number | null; // the offering member's own rating of their lead
   source: "owner" | "giver" | "facilitator";
   giver_note: string;
   outreach_subject: string | null;
@@ -87,6 +88,7 @@ export interface Snapshot {
     isAdmin: boolean;
     isAdminEmail: boolean;
     showWalkthrough: boolean; // first sign-in: open "How it works" automatically
+    emailEnabled: boolean; // false until an email service (Resend) is connected
   };
   event: {
     id: string;
@@ -130,6 +132,7 @@ export interface Snapshot {
     needId: string;
     giverId: string;
     strength: number | null;
+    giverStrength: number | null;
     source: "owner" | "giver" | "facilitator";
     giverNote: string;
     outreachSubject: string | null;

@@ -10,7 +10,7 @@ import {
   type EventInfo,
   type PersonalSummaryContent,
 } from "./email/templates";
-import { sortLeads } from "./leads";
+import { effectiveStrength, sortLeads } from "./leads";
 import { listLeads, listNeeds, listNotes, listParticipants, presenters } from "./repo";
 import type { EventRow, LeadRow, NeedRow, NoteRow, ParticipantRow } from "./types";
 import { categoryLabel } from "./types";
@@ -85,7 +85,7 @@ export function assemblePersonalContent(
         giverName: giver?.name ?? "A member",
         giverEmail: giver?.email ?? null,
         chapter: giver?.chapter ?? "",
-        strength: l.strength,
+        strength: effectiveStrength(l),
         giverNote: l.giver_note,
         suggestedNextStep: ai.lead_next_steps[i]?.suggested_next_step ?? "Reach out this week to set up a short call.",
         outreachSubject: draft.subject,
@@ -137,7 +137,7 @@ export async function buildPersonalSummary(participant: ParticipantRow, data: Ev
     needDescription: f.need?.description ?? "",
     leads: f.received.map((l) => {
       const g = f.byId.get(l.giver_participant_id);
-      return { giverName: g?.name ?? "A member", giverChapter: g?.chapter ?? "", giverNote: l.giver_note, rated: l.strength ? `${l.strength}/3` : "not rated" };
+      return { giverName: g?.name ?? "A member", giverChapter: g?.chapter ?? "", giverNote: l.giver_note, rated: effectiveStrength(l) ? `${effectiveStrength(l)}/3` : "not rated" };
     }),
     offered: f.offered.map((l) => {
       const n = f.needById.get(l.need_id);

@@ -155,6 +155,7 @@ export async function buildSnapshot(
         needId: l.need_id,
         giverId: l.giver_participant_id,
         strength: l.strength,
+        giverStrength: l.giver_strength,
         source: l.source,
         giverNote: l.giver_note,
         outreachSubject: drafts ? l.outreach_subject : null,

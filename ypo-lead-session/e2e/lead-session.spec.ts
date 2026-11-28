@@ -83,13 +83,15 @@ test("register → sign in by email → offer and rate leads → notes → Power
   await fac.getByLabel("PIN").fill("2468");
   await fac.getByRole("button", { name: "Unlock admin" }).click();
   await fac.getByRole("button", { name: "3. Go live" }).click();
-  await expect(fac.getByText("Live", { exact: true }).first()).toBeVisible();
+  await expect(fac.locator(".badge", { hasText: /^Live$/ })).toBeVisible();
 
   // 5. Bob sees Ann presenting and checks "I have a lead for Ann" with a note.
   await bob.goto(`/e/${SLUG}/live`);
   await bob.getByRole("dialog").getByRole("button", { name: "Skip" }).click();
   await expect(bob.getByRole("heading", { name: "Ann Able" })).toBeVisible();
   await bob.getByText("I have a lead for Ann").click();
+  await bob.getByRole("group", { name: "Rate your lead" }).getByRole("button", { name: "2 Medium" }).click();
+  await expect.poll(async () => (await sql`select giver_strength from leads`)[0]?.giver_strength).toBe(2);
   await bob.getByPlaceholder("Who or what is the lead?").fill("My old boss runs a family office");
   await expect(bob.getByText("Saved ✓").first()).toBeVisible();
 
@@ -97,6 +99,7 @@ test("register → sign in by email → offer and rate leads → notes → Power
   await page.goto(`/e/${SLUG}/live`);
   await expect(page.getByText("Check your leads")).toBeVisible();
   await expect(page.getByText("“My old boss runs a family office”")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Their rating: 2/3.")).toBeVisible();
   await page.getByRole("button", { name: "3 Strong" }).click();
   await expect.poll(async () => (await sql`select strength from leads`)[0]?.strength).toBe(3);
 
@@ -139,11 +142,9 @@ test("register → sign in by email → offer and rate leads → notes → Power
   expect(slide(3)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
   expect(slide(3)).not.toContain("3/3"); // leads aren't shown in the deck
 
-  // 10b. "Email it to me now" sends the deck to the facilitator.
-  await fac.getByRole("button", { name: "Email it to me now" }).click();
-  await expect(fac.getByText("PowerPoint emailed to facilitator@example.com.")).toBeVisible();
-  const deckMail = await sql`select attachment_names from email_log where kind = 'deck' and to_email = 'facilitator@example.com'`;
-  expect(deckMail[0].attachment_names).toBe("YPO-Week2-Lead-Session-2027-01-20.pptx");
+  // 10b. With email not set up, there's no "Email it to me" button, just a note to download and forward.
+  await expect(fac.getByText(/Email isn't set up yet, so download the deck and forward it yourself/)).toBeVisible();
+  await expect(fac.getByRole("button", { name: /Email it to/ })).toHaveCount(0);
 
   // 11. Close the session; summaries send automatically after the delay, exactly once.
   fac.once("dialog", (d) => d.accept());

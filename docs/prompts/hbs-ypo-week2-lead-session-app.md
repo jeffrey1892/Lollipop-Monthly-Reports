@@ -135,7 +135,7 @@ All database access goes through server routes and server actions using the serv
   - Offers from other participants ("I have a lead for you") appear in this panel already checked, with the giver's note and a "Rate it" prompt.
   - Everyone else sees the presenter's leads as read-only chips with ratings, and cannot change them.
 - **"I have a lead for you" checkbox**: everyone except the presenter sees a large checkbox on the presenter's card.
-  - Checking it records the signed-in participant as a lead for that need. An optional one-line note box opens ("Who or what is the lead?") and autosaves.
+  - Checking it records the signed-in participant as a lead for that need. They rate their own lead **3 (strong) to 1 (weak)**, and an optional one-line note box opens ("Who or what is the lead?") and autosaves. The presenter sees "Their rating: 2/3" and can set their own rating, which wins.
   - Unchecking withdraws the offer, until the owner has rated it.
   - The presenter's panel updates in real time, so the presenter can rate offers as hands go up.
 - **Realtime**: after each lead change, the server sends a "leads changed" message on a Supabase Realtime Broadcast channel for the event. The message carries no personal data, and clients refetch from the API when they receive it, so changes show up on every device within about 1 second. Use optimistic UI, retry on failure, and show an offline banner that queues writes in IndexedDB and syncs on reconnect.
@@ -221,7 +221,7 @@ Outreach drafts are for copy and paste only; never send them from the app. Keep 
 
 - Mobile-first and usable with one hand in a crowded room: tap targets of at least 44 px, fast loading, and WCAG AA contrast.
 - Every change saves automatically. A participant can never lose input on refresh. Show a "Saved ✓" indicator everywhere.
-- Navigation tabs: **Live · Index · My Need · (Admin)**.
+- Navigation tabs: **Live · Index · My Need · (Admin)**. On phones, a fixed tab bar at the bottom of the screen; Help and Sign out in a slim top bar. Every signed-in page, including the QR code page, shows the menu.
 - Tests:
   - Vitest unit tests for the Zod schemas, lead upsert and dedupe logic (including an owner check and a giver offer merging into one row), and summary assembly, with Claude and Resend mocked
   - Playwright end-to-end tests: register → sign out → sign in with email only → edit need → a second participant checks "I have a lead for you" on the first participant's need → the first participant sees the offer and rates it (and confirm a participant cannot rate someone else's leads or offer a lead on their own need) → notes autosave → admin generates the PowerPoint → close session → summaries generate and send automatically after the delay (mocked, with time faked) → no one is emailed twice

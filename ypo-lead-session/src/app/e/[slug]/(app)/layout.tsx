@@ -17,7 +17,7 @@ export default async function AppLayout({ children, params }: { children: React.
     <EventProvider initial={snapshot} supabaseUrl={env.supabaseUrl} supabaseAnonKey={env.supabaseAnonKey}>
       <WalkthroughProvider>
         <Nav />
-        <main className="mx-auto max-w-5xl px-4 py-4 pb-16">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 py-4 pb-28 sm:pb-16">{children}</main>
       </WalkthroughProvider>
     </EventProvider>
   );

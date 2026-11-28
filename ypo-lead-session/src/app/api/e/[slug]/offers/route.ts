@@ -15,7 +15,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
   if (!viewer.participantId) throw new HttpError(403, "Register first to offer leads");
   const parsed = offerSchema.safeParse(await req.json());
   if (!parsed.success) throw new HttpError(400, firstError(parsed.error));
-  const { needId, checked, note } = parsed.data;
+  const { needId, checked, note, strength } = parsed.data;
 
   const need = await getNeed(needId);
   if (!need || need.event_id !== viewer.event.id) throw new HttpError(404, "Need not found");
@@ -24,7 +24,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
   }
 
   if (checked) {
-    await offerLead(needId, viewer.participantId, note);
+    await offerLead(needId, viewer.participantId, note, strength);
   } else {
     const lead = await getLeadByPair(needId, viewer.participantId);
     if (lead) {

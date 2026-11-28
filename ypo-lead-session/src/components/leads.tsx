@@ -17,7 +17,7 @@ const RATINGS = [
 ];
 
 function sortByStrength(leads: Lead[]) {
-  return [...leads].sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0));
+  return [...leads].sort((a, b) => (b.strength ?? b.giverStrength ?? 0) - (a.strength ?? a.giverStrength ?? 0));
 }
 
 /** "Check your leads": for the need's owner (and facilitators). */
@@ -51,7 +51,7 @@ export function CheckLeadsPanel({ needId, ownerId }: { needId: string; ownerId: 
       const existing = s.leads.find((l) => l.needId === needId && l.giverId === giverId);
       const lead: Lead = existing
         ? { ...existing, strength }
-        : { id: `tmp-${giverId}`, needId, giverId, strength, source: "owner", giverNote: "", outreachSubject: null, outreachBody: null };
+        : { id: `tmp-${giverId}`, needId, giverId, strength, giverStrength: null, source: "owner", giverNote: "", outreachSubject: null, outreachBody: null };
       return { ...s, leads: [...others, lead] };
     });
     try {
@@ -123,7 +123,12 @@ export function CheckLeadsPanel({ needId, ownerId }: { needId: string; ownerId: 
                   </button>
                 )}
               </div>
-              {lead?.giverNote && <p className="ml-9 text-sm text-gray-600">&ldquo;{lead.giverNote}&rdquo;</p>}
+              {(lead?.giverNote || lead?.giverStrength) && (
+                <p className="ml-9 text-sm text-gray-600">
+                  {lead.giverStrength ? <span className="font-semibold">Their rating: {lead.giverStrength}/3. </span> : null}
+                  {lead.giverNote ? <>&ldquo;{lead.giverNote}&rdquo;</> : null}
+                </p>
+              )}
               {showPicker && !locked && (
                 <div className="ml-9 mt-1 flex flex-wrap gap-1.5" role="group" aria-label={`Rate ${p.name}'s lead`}>
                   {RATINGS.map((r) => (
@@ -232,12 +237,25 @@ export function OfferBox({ needId, ownerName, large = false }: { needId: string;
 
   if (!me) return null;
 
+  /** The offering member rates their own lead: 3 (strong) to 1 (weak). */
+  async function rateMine(v: number) {
+    setError(null);
+    patch((s) => ({ ...s, leads: s.leads.map((l) => (l.needId === needId && l.giverId === me ? { ...l, giverStrength: v } : l)) }));
+    try {
+      await resilientPost(slug, `offer-rate:${needId}`, `/api/e/${slug}/offers`, { needId, checked: true, strength: v });
+      void refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save");
+      void refresh();
+    }
+  }
+
   async function toggle(next: boolean) {
     setError(null);
     patch((s) => {
       const others = s.leads.filter((l) => !(l.needId === needId && l.giverId === me));
       if (!next) return { ...s, leads: others };
-      return { ...s, leads: [...others, { id: `tmp-offer-${needId}`, needId, giverId: me!, strength: null, source: "giver", giverNote: note, outreachSubject: null, outreachBody: null }] };
+      return { ...s, leads: [...others, { id: `tmp-offer-${needId}`, needId, giverId: me!, strength: null, giverStrength: null, source: "giver", giverNote: note, outreachSubject: null, outreachBody: null }] };
     });
     try {
       await resilientPost(slug, `offer:${needId}`, `/api/e/${slug}/offers`, { needId, checked: next, note: next ? note : undefined });
@@ -260,6 +278,23 @@ export function OfferBox({ needId, ownerName, large = false }: { needId: string;
           <label htmlFor={`offer-note-${needId}`} className="sr-only">
             Who or what is the lead?
           </label>
+          <div className="mb-2">
+            <div className="mb-1 text-sm font-semibold text-gray-700">How strong is your lead?</div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rate your lead">
+              {RATINGS.map((r) => (
+                <button
+                  key={r.v}
+                  type="button"
+                  disabled={locked}
+                  aria-pressed={mine?.giverStrength === r.v}
+                  onClick={() => void rateMine(r.v)}
+                  className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${mine?.giverStrength === r.v ? "border-crimson bg-crimson text-white" : "border-gray-300 bg-white hover:border-crimson"}`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <input id={`offer-note-${needId}`} className="input" maxLength={280} placeholder="Who or what is the lead? (optional)" value={note} disabled={locked} onChange={(e) => setNote(e.target.value)} />
           <div className="mt-1 h-5">
             <SavedIndicator state={autosave.state} error={autosave.error} />
@@ -282,7 +317,7 @@ export function LeadChips({ needId, big = false }: { needId: string; big?: boole
       {leads.map((l) => (
         <li key={l.id} className={`inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white ${big ? "px-5 py-2" : "px-3 py-1 text-sm"}`}>
           <span className="font-semibold">{name.get(l.giverId) ?? "Someone"}</span>
-          <StrengthPill strength={l.strength} />
+          <StrengthPill strength={l.strength ?? l.giverStrength} />
         </li>
       ))}
     </ul>

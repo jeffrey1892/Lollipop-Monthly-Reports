@@ -14,7 +14,7 @@ const P = (id: string, name: string, order: number, role: ParticipantRow["role"]
 });
 const N = (id: string, owner: string, title: string): NeedRow => ({ id, participant_id: owner, event_id: "e", category: "fundraising", title, description: "", updated_at: t });
 const L = (id: string, need: string, giver: string, strength: number | null, extra: Partial<LeadRow> = {}): LeadRow => ({
-  id, need_id: need, giver_participant_id: giver, strength, source: "owner", giver_note: "", outreach_subject: null, outreach_body: null, recorded_by: null, updated_at: t, ...extra,
+  id, need_id: need, giver_participant_id: giver, strength, giver_strength: null, source: "owner", giver_note: "", outreach_subject: null, outreach_body: null, recorded_by: null, updated_at: t, ...extra,
 });
 const NT = (id: string, need: string, author: string, body: string, visibility: NoteRow["visibility"]): NoteRow => ({ id, need_id: need, author_participant_id: author, body, visibility, updated_at: t });
 
@@ -24,7 +24,7 @@ const data: EventData = {
   leads: [
     L("l1", "na", "b", 1),
     L("l2", "na", "c", 3, { outreach_subject: "Saved subject", outreach_body: "Saved body" }),
-    L("l3", "na", "g", null, { source: "giver", giver_note: "my uncle" }),
+    L("l3", "na", "g", null, { source: "giver", giver_note: "my uncle", giver_strength: 2 }),
     L("l4", "nb", "a", 2, { giver_note: "Great CFO I know" }),
   ],
   notes: [
@@ -50,14 +50,15 @@ describe("personal summary", () => {
   const c = assemblePersonalContent(data.participants[0], data, ai, drafts);
 
   it("sorts leads strongest first with unrated last, and takes facts from the database", () => {
-    expect(c.leads.map((l) => l.giverName)).toEqual(["Cy Cole", "Bob Baker", "Gus Guest"]);
+    expect(c.leads.map((l) => l.giverName)).toEqual(["Cy Cole", "Gus Guest", "Bob Baker"]); // Gus: his own rating of 2
     expect(c.leads[0].strength).toBe(3);
     expect(c.leads[0].giverEmail).toBe("c@x.com");
-    expect(c.leads[2].giverNote).toBe("my uncle");
+    expect(c.leads[1].giverNote).toBe("my uncle");
+    expect(c.leads[1].strength).toBe(2); // the giver's own rating, since Ann hasn't rated it
   });
   it("reuses saved drafts and uses fresh ones where there were none", () => {
     expect(c.leads[0].outreachSubject).toBe("Saved subject");
-    expect(c.leads[1].outreachSubject).toBe("New subject");
+    expect(c.leads[2].outreachSubject).toBe("New subject");
   });
   it("includes leads they offered", () => {
     expect(c.leadsOffered).toEqual([{ name: "Bob Baker", needTitle: "Hire a CFO", note: "Great CFO I know", reminder: "Send Bob the CFO intro." }]);

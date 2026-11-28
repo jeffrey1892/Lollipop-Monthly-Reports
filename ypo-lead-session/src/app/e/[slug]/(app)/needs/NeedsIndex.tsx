@@ -23,8 +23,8 @@ export function NeedsIndex() {
     .map((n) => {
       const p = people.get(n.participantId)!;
       const leads = snap.leads.filter((l) => l.needId === n.id);
-      const rated = leads.filter((l) => l.strength !== null);
-      const avg = rated.length ? rated.reduce((s, l) => s + (l.strength ?? 0), 0) / rated.length : null;
+      const rated = leads.map((l) => l.strength ?? l.giverStrength).filter((v): v is number => v !== null);
+      const avg = rated.length ? rated.reduce((s, v) => s + v, 0) / rated.length : null;
       return { n, p, leadCount: leads.length, avg };
     })
     .filter((r) => r.p && r.p.role !== "guest")

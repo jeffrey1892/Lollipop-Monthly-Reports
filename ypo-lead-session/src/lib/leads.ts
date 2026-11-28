@@ -41,12 +41,13 @@ export async function removeLead(needId: string, giverId: string, changedBy: str
 }
 
 /** Giver checks "I have a lead for you". If the owner already checked them, only the note changes. */
-export async function offerLead(needId: string, giverId: string, note: string | undefined): Promise<LeadRow> {
+export async function offerLead(needId: string, giverId: string, note: string | undefined, giverStrength?: number | null): Promise<LeadRow> {
   const rows = await sql<LeadRow[]>`
-    insert into leads (need_id, giver_participant_id, strength, source, giver_note, recorded_by)
-    values (${needId}, ${giverId}, null, 'giver', ${note ?? ""}, ${giverId})
+    insert into leads (need_id, giver_participant_id, strength, giver_strength, source, giver_note, recorded_by)
+    values (${needId}, ${giverId}, null, ${giverStrength ?? null}, 'giver', ${note ?? ""}, ${giverId})
     on conflict (need_id, giver_participant_id) do update
       set giver_note = case when ${note === undefined} then leads.giver_note else excluded.giver_note end,
+          giver_strength = case when ${giverStrength === undefined} then leads.giver_strength else excluded.giver_strength end,
           updated_at = now()
     returning *`;
   await history(rows[0], needId, giverId, "offered", giverId);
@@ -70,7 +71,12 @@ export async function saveDraft(leadId: string, subject: string, body: string): 
   await sql`update leads set outreach_subject = ${subject}, outreach_body = ${body}, updated_at = now() where id = ${leadId}`;
 }
 
+/** The rating to use: the need owner's if they've rated it, otherwise the offering member's own rating. */
+export function effectiveStrength(l: { strength: number | null; giver_strength?: number | null; giverStrength?: number | null }): number | null {
+  return l.strength ?? l.giver_strength ?? l.giverStrength ?? null;
+}
+
 /** Sort for display: strongest first, unrated last. */
-export function sortLeads<T extends { strength: number | null }>(leads: T[]): T[] {
-  return [...leads].sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0));
+export function sortLeads<T extends { strength: number | null; giver_strength?: number | null; giverStrength?: number | null }>(leads: T[]): T[] {
+  return [...leads].sort((a, b) => (effectiveStrength(b) ?? 0) - (effectiveStrength(a) ?? 0));
 }

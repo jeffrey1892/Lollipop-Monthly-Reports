@@ -149,9 +149,12 @@ function PowerPointCard() {
   const people = snap.participants.filter((p) => p.role !== "guest" && snap.needs.some((n) => n.participantId === p.id)).length;
   const tz = snap.event.timezone;
   const at = (iso: string) => `${formatTime(iso, tz)} ${tzAbbrev(iso, tz)}`;
-  const deckLine = snap.event.deckSentAt
-    ? `Emailed to the facilitator email at ${at(snap.event.deckSentAt)} on ${formatEventDate(snap.event.deckSentAt, tz).replace(/, \d{4}$/, "")}.`
-    : `It's also emailed automatically to the facilitator email(s) at ${at(snap.event.deckEmailAt)} on ${formatEventDate(snap.event.deckEmailAt, tz).replace(/, \d{4}$/, "")}, 30 minutes before the session.`;
+  const emailOn = snap.viewer.emailEnabled;
+  const deckLine = !emailOn
+    ? "Email isn't set up yet, so download the deck and forward it yourself. On a phone, tap Generate PowerPoint, then share the file from your downloads."
+    : snap.event.deckSentAt
+      ? `Emailed to the facilitator email(s) at ${at(snap.event.deckSentAt)} on ${formatEventDate(snap.event.deckSentAt, tz).replace(/, \d{4}$/, "")}.`
+      : `It's also emailed automatically to the facilitator email(s) at ${at(snap.event.deckEmailAt)} on ${formatEventDate(snap.event.deckEmailAt, tz).replace(/, \d{4}$/, "")}, 30 minutes before the session.`;
   return (
     <section className="card" aria-labelledby="ppt">
       <h2 id="ppt" className="text-lg font-bold">
@@ -164,14 +167,16 @@ function PowerPointCard() {
         <a className="btn btn-primary" href={`/api/e/${slug}/admin/pptx`}>
           Generate PowerPoint
         </a>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={busy}
-          onClick={() => run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/pptx/email`, {})).message)}
-        >
-          {busy ? "Sending…" : "Email it to me now"}
-        </button>
+        {emailOn && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={busy}
+            onClick={() => run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/pptx/email`, {})).message)}
+          >
+            {busy ? "Sending…" : `Email it to ${snap.viewer.email}`}
+          </button>
+        )}
       </div>
       <p className="mt-2 text-sm text-gray-700">📧 {deckLine}</p>
       {message && <p className="mt-1 text-sm text-green-700">{message}</p>}
@@ -258,14 +263,18 @@ function SummariesCard() {
         {statusLine}
       </p>
       <p className="mt-1 text-sm text-gray-600">Each person gets their own summary with outreach drafts, and everyone gets the group digest (no ratings, no notes).</p>
-      <button
-        type="button"
-        className="btn btn-secondary mt-3"
-        disabled={busy}
-        onClick={() => run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/summaries/test`, {})).message)}
-      >
-        Send test summary to me
-      </button>
+      {snap.viewer.emailEnabled ? (
+        <button
+          type="button"
+          className="btn btn-secondary mt-3"
+          disabled={busy}
+          onClick={() => run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/summaries/test`, {})).message)}
+        >
+          Send test summary to me
+        </button>
+      ) : (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Email isn&apos;t set up yet, so summaries will be recorded but not sent.</p>
+      )}
       {message && <p className="mt-2 text-sm text-green-700">{message}</p>}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       {rows.length > 0 && (

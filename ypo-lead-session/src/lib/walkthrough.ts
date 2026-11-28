@@ -35,7 +35,7 @@ export function walkthroughSteps(opts: { sendDelayMinutes: number; signInUntil: 
     {
       icon: "🙋",
       title: "Offer a lead",
-      body: "Can you help someone? Tick “I have a lead for…” on their card and add a quick note.",
+      body: "Can you help someone? Tick “I have a lead for…”, rate it 3 (strong) to 1 (weak) and add a quick note.",
     },
     {
       icon: "📇",

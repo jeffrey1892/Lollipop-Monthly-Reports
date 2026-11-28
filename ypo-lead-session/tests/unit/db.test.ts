@@ -56,6 +56,16 @@ describe("lead merging", () => {
     expect((await sql`select count(*)::int as n from leads where need_id = ${needAnn}`)[0].n).toBe(1);
   });
 
+  it("the person offering a lead can rate it 1–3; the owner's rating still wins", async () => {
+    await offerLead(needAnn, bob, "my old boss", 2);
+    let row = (await sql`select strength, giver_strength from leads where need_id = ${needAnn}`)[0];
+    expect([row.strength, row.giver_strength]).toEqual([null, 2]);
+    await offerLead(needAnn, bob, "my old boss"); // note-only update keeps their rating
+    await rateLead(needAnn, bob, 3, ann);
+    row = (await sql`select strength, giver_strength from leads where need_id = ${needAnn}`)[0];
+    expect([row.strength, row.giver_strength]).toEqual([3, 2]);
+  });
+
   it("re-offering keeps the note unless a new one is given", async () => {
     await offerLead(needAnn, bob, "first note");
     await offerLead(needAnn, bob, undefined);

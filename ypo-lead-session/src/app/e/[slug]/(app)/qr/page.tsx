@@ -11,7 +11,7 @@ export default async function QrPage({ params }: { params: Promise<{ slug: strin
   const url = `${env.appBaseUrl}/e/${slug}/register`;
   const shortUrl = url.replace(/^https?:\/\//, "");
   return (
-    <main className="flex flex-col items-center px-4 py-6 text-center">
+    <div className="flex flex-col items-center py-2 text-center">
       <h1 className="text-3xl font-bold sm:text-4xl">Scan to share your need</h1>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/api/e/${slug}/qr?format=svg`} alt={`QR code linking to ${url}`} className="mt-6 aspect-square w-[min(80vw,70vh)] bg-white p-2" />
@@ -24,10 +24,10 @@ export default async function QrPage({ params }: { params: Promise<{ slug: strin
           Download SVG
         </a>
         <PrintButton />
-        <a className="btn btn-ghost" href={`/e/${slug}/admin`}>
-          Back to admin
+        <a className="btn btn-primary" href={`/e/${slug}/admin`}>
+          ← Back to Admin
         </a>
       </div>
-    </main>
+    </div>
   );
 }

@@ -85,8 +85,8 @@ export function LiveBoard({ projector }: { projector: boolean }) {
             <LeadChips needId={need.id} big />
           </div>
         </div>
-        <a href={`/e/${slug}/live`} className="absolute right-4 top-4 text-sm text-gray-400 hover:text-gray-700">
-          Exit projector view
+        <a href={`/e/${slug}/live`} className="btn btn-secondary absolute right-4 top-4 text-sm">
+          ✕ Exit projector view
         </a>
       </div>
     );

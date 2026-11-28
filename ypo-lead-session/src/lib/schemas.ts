@@ -40,6 +40,7 @@ export const offerSchema = z.object({
   needId: z.uuid(),
   checked: z.boolean(),
   note: z.string().trim().max(280).optional(),
+  strength: z.number().int().min(1).max(3).nullable().optional(), // the offering member's own rating
 });
 
 export const noteSchema = z.object({
