@@ -93,7 +93,7 @@ For a quick test deployment with no command line, follow `docs/put-it-online-for
 ## Day-of-session runbook
 
 1. **Before:** Admin → Session → **1. Open registration** (open by default). Put the QR code up (Admin → *Show QR code*), or share the link.
-2. When people have arrived: **2. Lock registration**. Add walk-ins under Participants. Set the speaking order with ↑ ↓.
+2. When people have arrived: **2. Lock registration**. Add walk-ins under Participants. The speaking order is automatic: A–Z by first name.
 3. **3. Go live.** Open *Projector view* on the room screen. Use **Next →** to move everyone to the next presenter.
 4. When the session ends: **4. Close session.** This freezes everyone's needs, though leads can still be entered. If you forget, it closes itself at 1:30 PM ET. Summaries send automatically on **Saturday, January 23 at 9:00 AM ET**.
 5. **Generate PowerPoint** whenever you want the deck. It always reflects the latest data.
