@@ -1,7 +1,6 @@
 // The session deck, built from current data:
 //   1. an opening slide (logos, title, date, time, place)
-//   2. the speaking order: everyone numbered, so people know when they're up
-//   3. one numbered slide per person with their name, chapter and need (no leads: those are captured after the session)
+//   2. one numbered slide per person with their name, chapter and need (no leads: those are captured after the session)
 import PptxGenJS from "pptxgenjs";
 import { HBS_LOGO, YPO_LOGO } from "./logos";
 import { presenters } from "./repo";
@@ -41,16 +40,6 @@ export function deckFileName(event: EventRow): string {
 function fitSize(text: string, base: number, min: number, charsAtBase: number): number {
   if (text.length <= charsAtBase) return base;
   return Math.max(min, Math.round(base * Math.sqrt(charsAtBase / text.length)));
-}
-
-/** How the speaking-order list is split: up to 3 columns of up to 12 names per slide. */
-export const ORDER_PER_COLUMN = 12;
-export const ORDER_COLUMNS = 3;
-export function orderPages<T>(items: T[]): T[][] {
-  const perSlide = ORDER_PER_COLUMN * ORDER_COLUMNS;
-  const pages: T[][] = [];
-  for (let i = 0; i < items.length; i += perSlide) pages.push(items.slice(i, i + perSlide));
-  return pages.length ? pages : [[]];
 }
 
 /** "Hannah Okafor" → "Hannah O." for the Up next column. Single names are left as they are. */
@@ -114,39 +103,7 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
     });
   }
 
-  // 2. Speaking order (more than one slide only if there are more than 36 people)
-  const pages = orderPages(people);
-  pages.forEach((page, pi) => {
-    const slide = pptx.addSlide();
-    slide.background = { color: "FFFFFF" };
-    topBar(pptx, slide);
-    slide.addText(pages.length > 1 ? `Speaking order (${pi + 1} of ${pages.length})` : "Speaking order", {
-      x: 0.6, y: 0.4, w: 9, h: 0.8, fontFace: FONT, fontSize: 34, bold: true, color: CRIMSON,
-    });
-    slide.addText("Be ready when the person before you is presenting.", { x: 0.6, y: 1.1, w: 9, h: 0.4, fontFace: FONT, fontSize: 16, color: GRAY });
-    if (!page.length) {
-      slide.addText("No one has signed up yet.", { x: 0.6, y: 2, w: 9, h: 0.5, fontFace: FONT, fontSize: 20, italic: true, color: GRAY });
-      return;
-    }
-    // Columns: 1 for up to 10 people, 2 for up to 24, 3 beyond that, so the list reads well from the back of the room.
-    const cols = page.length <= 10 ? 1 : page.length <= 24 ? 2 : ORDER_COLUMNS;
-    const perCol = Math.ceil(page.length / cols);
-    const colW = (W - 1.2) / cols;
-    // Smaller type with more columns, so each "12.  Name  ·  Chapter" stays on one line.
-    const size = cols >= 3 ? (perCol <= 10 ? 15 : 14) : cols === 2 ? (perCol <= 8 ? 22 : perCol <= 12 ? 18 : 16) : perCol <= 8 ? 22 : 19;
-    for (let c = 0; c < cols; c++) {
-      const chunk = page.slice(c * perCol, (c + 1) * perCol);
-      slide.addText(
-        chunk.map((p) => ({
-          text: `${p.number}.  ${p.name}${p.chapter ? `  ·  ${p.chapter}` : ""}`,
-          options: { breakLine: true },
-        })),
-        { x: 0.6 + c * colW, y: 1.75, w: colW - 0.2, h: H - 2.3, valign: "top", fontFace: FONT, fontSize: size, color: DARK, paraSpaceAfter: 6, fit: "shrink" },
-      );
-    }
-  });
-
-  // 3. One numbered slide per person
+  // 2. One numbered slide per person
   for (const s of people) {
     const slide = pptx.addSlide();
     slide.background = { color: "FFFFFF" };

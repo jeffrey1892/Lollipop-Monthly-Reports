@@ -134,13 +134,12 @@ test("register → sign in by email → offer and rate leads → notes → Power
   expect(fs.readFileSync(file).subarray(0, 2).toString()).toBe("PK");
   const slide = (n: number) => execFileSync("unzip", ["-p", file, `ppt/slides/slide${n}.xml`]).toString();
   expect(slide(1)).toContain("Needs &amp; Leads"); // opening slide
-  expect(slide(2)).toContain("1.  Ann Able"); // speaking order
-  expect(slide(2)).toContain("2.  Bob Baker");
-  expect(slide(3)).toContain("Ann Able"); // Ann's numbered slide
-  expect(slide(3)).toContain("UP NEXT");
-  expect(slide(3)).toContain(">Bob B.<");
-  expect(slide(3)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
-  expect(slide(3)).not.toContain("3/3"); // leads aren't shown in the deck
+  expect(slide(2)).toContain("Ann Able"); // Ann's numbered slide comes right after the opening slide
+  expect(slide(2)).not.toContain("Speaking order");
+  expect(slide(2)).toContain("UP NEXT");
+  expect(slide(2)).toContain(">Bob B.<");
+  expect(slide(2)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
+  expect(slide(2)).not.toContain("3/3"); // leads aren't shown in the deck
 
   // 10b. With email not set up, there's no "Email it to me" button, just a note to download and forward.
   await expect(fac.getByText(/Email isn't set up yet, so the deck downloads and you can forward it yourself/)).toBeVisible();

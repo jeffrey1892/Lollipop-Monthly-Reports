@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderDigestEmail, renderPersonalEmail } from "@/lib/email/templates";
 import { assemblePersonalContent, collectDigestFacts, type EventData } from "@/lib/summaries";
-import { buildDeck, orderPages, shortName, slideData, upNext } from "@/lib/pptx";
+import { buildDeck, shortName, slideData, upNext } from "@/lib/pptx";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -126,32 +126,25 @@ describe("PowerPoint layout", () => {
     expect(upNext(people, 8)).toEqual([]);
   });
 
-  it("speaking order fits 36 names per slide, then continues", () => {
-    expect(orderPages(Array.from({ length: 12 })).map((p) => p.length)).toEqual([12]);
-    expect(orderPages(Array.from({ length: 40 })).map((p) => p.length)).toEqual([36, 4]);
-  });
-
-  it("opening slide, speaking order, then one numbered slide per person", async () => {
+  it("opening slide, then one numbered slide per person (no participant list)", async () => {
     const event = { title: "HBS YPO · Week 2 · Lead Session", starts_at: t, ends_at: null, timezone: "America/New_York", location: "Tata 100 (downstairs)" };
     const buf = await buildDeck(event as never, data);
     const file = path.join(os.tmpdir(), `deck-${Date.now()}.pptx`);
     fs.writeFileSync(file, buf);
     const slide = (n: number) => execFileSync("unzip", ["-p", file, `ppt/slides/slide${n}.xml`]).toString();
     const count = execFileSync("unzip", ["-l", file]).toString().match(/ppt\/slides\/slide\d+\.xml/g)!.length;
-    expect(count).toBe(4); // opening + order + 2 people
+    expect(count).toBe(3); // opening + 2 people
     expect(slide(1)).toContain("Needs &amp; Leads");
     expect(slide(1)).toContain("Tata 100 (downstairs)");
-    expect(slide(2)).toContain("Speaking order");
-    expect(slide(2)).toContain("1.  Ann Able");
-    expect(slide(2)).toContain("2.  Bob Baker");
-    expect(slide(3)).toContain("Ann Able");
-    expect(slide(3)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
-    expect(slide(3)).toContain("UP NEXT");
-    expect(slide(3)).toContain(">Bob B.<");
-    expect(slide(4)).toContain(" of 2</a:t>");
-    expect(slide(4)).toContain("Last presenter");
+    expect([1, 2, 3].some((n) => slide(n).includes("Speaking order"))).toBe(false);
+    expect(slide(2)).toContain("Ann Able");
+    expect(slide(2)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
+    expect(slide(2)).toContain("UP NEXT");
+    expect(slide(2)).toContain(">Bob B.<");
+    expect(slide(3)).toContain(" of 2</a:t>");
+    expect(slide(3)).toContain("Last presenter");
     // No leads on the slides, even though Ann has three
-    expect(slide(3)).not.toContain("LEADS");
-    expect(slide(3)).not.toContain("3/3");
+    expect(slide(2)).not.toContain("LEADS");
+    expect(slide(2)).not.toContain("3/3");
   });
 });

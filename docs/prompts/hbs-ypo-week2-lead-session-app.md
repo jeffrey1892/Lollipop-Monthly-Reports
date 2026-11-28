@@ -169,7 +169,6 @@ All database access goes through server routes and server actions using the serv
 - **Generate PowerPoint**: a single button. One click builds the deck on the server with `pptxgenjs` from the current data and downloads it as `YPO-Week2-Lead-Session-YYYY-MM-DD.pptx`. There are no other slides or versions.
   - A clean 16:9 deck in HBS crimson (`#A51C30`), white, and dark gray.
   - Slide 1, opening: HBS and YPO logos, "Needs & Leads", the event title, date, time and location, and a one-line reminder of how it works.
-  - Slide 2, speaking order: every presenter numbered in order with their chapter, in two or three columns, continuing onto more slides past 36 people.
   - Then one slide per participant, in speaking order, showing:
     - Their **number** in a crimson circle, then **name**, large, and chapter
     - **Need**: title and description; shrink the font to fit long text
