@@ -17,20 +17,20 @@ export const PEOPLE: [string, string, string, string, string][] = [
 
 export const LEADS: [number, number, number | null, string][] = [
   // need owner index, giver index, strength, giver note
-  [0, 2, 5, "My cousin runs a family office in Wellesley"],
-  [0, 4, 3, ""],
+  [0, 2, 3, "My cousin runs a family office in Wellesley"],
+  [0, 4, 2, ""],
   [0, 9, null, "I know two healthcare-focused family offices"],
-  [1, 6, 4, "Our counsel did our carve-out last year"],
-  [1, 10, 2, ""],
-  [2, 7, 5, "We placed a CRO who fits this exactly"],
-  [3, 0, 4, "My bank's ABL group is very active"],
+  [1, 6, 3, "Our counsel did our carve-out last year"],
+  [1, 10, 1, ""],
+  [2, 7, 3, "We placed a CRO who fits this exactly"],
+  [3, 0, 3, "My bank's ABL group is very active"],
   [3, 5, null, ""],
-  [5, 1, 5, "I sit on the board of a large hospital system"],
-  [6, 11, 3, ""],
-  [7, 3, 4, "Spencer Stuart partner I trust"],
+  [5, 1, 3, "I sit on the board of a large hospital system"],
+  [6, 11, 2, ""],
+  [7, 3, 3, "Spencer Stuart partner I trust"],
   [8, 6, null, "We opened in Monterrey in 2022"],
-  [9, 8, 2, ""],
-  [10, 2, 4, "Used a great firm for our SOC 2"],
+  [9, 8, 1, ""],
+  [10, 2, 3, "Used a great firm for our SOC 2"],
 ];
 
 export const NOTES: [number, number, string, "shared" | "private"][] = [

@@ -1,7 +1,12 @@
+import { redirect } from "next/navigation";
+import { getViewer } from "@/lib/auth";
 import { LoginForm } from "./LoginForm";
 
 export default async function LoginPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  // Already signed in: go straight to the app's home screen.
+  const viewer = await getViewer(slug);
+  if (viewer) redirect(viewer.participant ? `/e/${slug}/live` : `/e/${slug}/admin`);
   return (
     <main className="mx-auto max-w-md px-4 py-8">
       <div className="card">

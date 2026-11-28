@@ -39,10 +39,10 @@ describe("lead merging", () => {
   it("a giver offer and an owner check end up as one row", async () => {
     await offerLead(needAnn, bob, "my old boss");
     await setLeadByOwner(needAnn, bob, null, ann, "owner");
-    await rateLead(needAnn, bob, 4, ann);
+    await rateLead(needAnn, bob, 2, ann);
     const rows = await sql`select * from leads where need_id = ${needAnn}`;
     expect(rows).toHaveLength(1);
-    expect(rows[0].strength).toBe(4);
+    expect(rows[0].strength).toBe(2);
     expect(rows[0].giver_note).toBe("my old boss");
     expect(rows[0].source).toBe("giver");
   });
@@ -51,7 +51,7 @@ describe("lead merging", () => {
     await offerLead(needAnn, bob, "");
     expect(await withdrawOffer(needAnn, bob)).toBe(true);
     await offerLead(needAnn, cy, "");
-    await rateLead(needAnn, cy, 5, ann);
+    await rateLead(needAnn, cy, 3, ann);
     expect(await withdrawOffer(needAnn, cy)).toBe(false);
     expect((await sql`select count(*)::int as n from leads where need_id = ${needAnn}`)[0].n).toBe(1);
   });
@@ -74,7 +74,7 @@ describe("automatic send", () => {
   it("closes itself at the end time, sends after the delay, and never emails anyone twice", async () => {
     await makeEvent({ endsAt: "2027-01-20 18:30:00+00", delay: 30 }); // 1:30 PM ET
     await offerLead(needAnn, bob, "my old boss");
-    await rateLead(needAnn, bob, 5, ann);
+    await rateLead(needAnn, bob, 3, ann);
 
     await runScheduler(new Date("2027-01-20T18:29:00Z"));
     expect((await sql`select status from events where id = ${eventId}`)[0].status).toBe("live");

@@ -137,7 +137,7 @@ export async function buildPersonalSummary(participant: ParticipantRow, data: Ev
     needDescription: f.need?.description ?? "",
     leads: f.received.map((l) => {
       const g = f.byId.get(l.giver_participant_id);
-      return { giverName: g?.name ?? "A member", giverChapter: g?.chapter ?? "", giverNote: l.giver_note, rated: l.strength ? `${l.strength}/5` : "not rated" };
+      return { giverName: g?.name ?? "A member", giverChapter: g?.chapter ?? "", giverNote: l.giver_note, rated: l.strength ? `${l.strength}/3` : "not rated" };
     }),
     offered: f.offered.map((l) => {
       const n = f.needById.get(l.need_id);

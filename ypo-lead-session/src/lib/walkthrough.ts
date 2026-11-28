@@ -30,7 +30,7 @@ export function walkthroughSteps(opts: { sendDelayMinutes: number; signInUntil: 
     {
       icon: "🎤",
       title: "Check your leads",
-      body: "Snap a photo of the raised hands and name tags. Then tick each person here and rate the lead 5 to 1.",
+      body: "Snap a photo of the raised hands and name tags. Then tick each person here and rate the lead 3 to 1.",
     },
     {
       icon: "🙋",

@@ -26,8 +26,8 @@ describe("lead rules", () => {
   });
   it("a giver can withdraw only until the owner rates the lead", () => {
     expect(canWithdrawOffer(other, { giver_participant_id: "other", strength: null }, need, open)).toBe(true);
-    expect(canWithdrawOffer(other, { giver_participant_id: "other", strength: 4 }, need, open)).toBe(false);
-    expect(canWithdrawOffer(owner, { giver_participant_id: "other", strength: 4 }, need, open)).toBe(true);
+    expect(canWithdrawOffer(other, { giver_participant_id: "other", strength: 2 }, need, open)).toBe(false);
+    expect(canWithdrawOffer(owner, { giver_participant_id: "other", strength: 2 }, need, open)).toBe(true);
     expect(canWithdrawOffer({ participantId: "third", isAdmin: false }, { giver_participant_id: "other", strength: null }, need, open)).toBe(false);
   });
 });

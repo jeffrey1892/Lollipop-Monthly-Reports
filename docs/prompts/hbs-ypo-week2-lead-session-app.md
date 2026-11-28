@@ -24,9 +24,9 @@ Create this event automatically on first run, with slug `ypo-week-2-lead-session
 ## 1. How the session works
 
 1. **Before the session**, each participant scans a QR code or opens a link, registers with their **name, email, chapter, and need**, and chooses a **need category**: *Professional Services*, *Fundraising*, or *Other*. They can sign back in later to edit their need.
-2. **During the session**, each participant presents their need in turn. People in the room who have a lead raise their hand. Each signed-in participant checks the leads that apply to **their own need**: they **tick the names of the people who raised their hands** for them and rate each lead from **5 (strong) to 1 (weak)**. Any participant can also **check a box on someone else's need to say "I have a lead for you"**, with an optional one-line note on what the lead is. The person with the need sees each offer and rates it. The facilitator can record or correct leads for anyone. Participants can also **take notes** on anyone's need.
+2. **During the session**, each participant presents their need in turn. People in the room who have a lead raise their hand. Each signed-in participant checks the leads that apply to **their own need**: they **tick the names of the people who raised their hands** for them and rate each lead from **3 (strong) to 1 (weak)**. Any participant can also **check a box on someone else's need to say "I have a lead for you"**, with an optional one-line note on what the lead is. The person with the need sees each offer and rates it. The facilitator can record or correct leads for anyone. Participants can also **take notes** on anyone's need.
 3. **Once the leads are in**, the facilitator clicks **Generate PowerPoint** and downloads a deck with one slide per participant showing their name, their need, and their leads. The deck is built from whatever is in the database at the moment of the click.
-4. **After the session**, the app generates a **personal summary** for every registrant. It covers their need, every lead offered (who, contact email, chapter, strength 1–5, notes), suggested next steps and a **draft outreach email to each lead** for the person to copy and paste into their own email. The app never sends outreach emails itself. The app emails each summary to the address the person registered with. It also sends a **group digest** of everyone's needs and leads to all registrants.
+4. **After the session**, the app generates a **personal summary** for every registrant. It covers their need, every lead offered (who, contact email, chapter, strength 1–3, notes), suggested next steps and a **draft outreach email to each lead** for the person to copy and paste into their own email. The app never sends outreach emails itself. The app emails each summary to the address the person registered with. It also sends a **group digest** of everyone's needs and leads to all registrants.
 
 ## 2. Tech stack (use unless there is a strong reason not to)
 
@@ -60,7 +60,7 @@ Provide `.env.example` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_AN
   - `id`, `participant_id`, `event_id`, `category` (`professional_services` | `fundraising` | `other`), `title` (short headline), `description`, `updated_at`
   - One active need per participant per event.
 - `leads`
-  - `id`, `need_id`, `giver_participant_id`, `strength` (integer 1–5, empty until the person with the need rates it), `source` (`owner` | `giver` | `facilitator`: who first checked the box), `giver_note` (optional note from the person offering the lead), `outreach_subject`, `outreach_body` (the saved cut-and-paste draft), `recorded_by`, `created_at`, `updated_at`
+  - `id`, `need_id`, `giver_participant_id`, `strength` (integer 1–3, 3 = strong, empty until the person with the need rates it), `source` (`owner` | `giver` | `facilitator`: who first checked the box), `giver_note` (optional note from the person offering the lead), `outreach_subject`, `outreach_body` (the saved cut-and-paste draft), `recorded_by`, `created_at`, `updated_at`
   - Unique on (`need_id`, `giver_participant_id`). A repeat tap updates the existing row instead of creating a duplicate. If the giver offers a lead and the owner also checks that same person, both end up on the one row.
   - Keep a `lead_history` audit table for every change.
 - `notes`
@@ -128,7 +128,7 @@ All database access goes through server routes and server actions using the serv
 - **Presenter view**: a large card for the current presenter showing name, chapter, category badge, and need. Add Previous and Next controls and a presenter list in `presentation_order`. The facilitator can drag to reorder.
 - **My leads (lead capture)**: when the current presenter is the signed-in participant, show a **"Check your leads"** panel. A facilitator sees this panel on every presenter.
   - The panel is a searchable list of every other participant's name, each with a checkbox and large tap targets.
-  - Checking a name opens a quick picker with five buttons, `5 Strong`, `4`, `3`, `2`, `1 Weak`. One tap saves it.
+  - Checking a name opens a quick picker with three buttons, `3 Strong`, `2 Medium`, `1 Weak`. One tap saves it.
   - Unchecking a name removes that lead. Tapping the rating changes it.
   - **Add someone not on the list**: if the person who raised their hand never registered, type their name (and optionally email and chapter). Save them as a `guest` participant who cannot sign in, so the lead still counts and appears in the PowerPoint and summary.
   - Participants can also open this panel at any time from **My Need**, so they can check leads after they finish presenting.

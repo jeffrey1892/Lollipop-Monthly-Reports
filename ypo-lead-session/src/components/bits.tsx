@@ -14,6 +14,6 @@ export function CategoryBadge({ category }: { category: Category }) {
 
 export function StrengthPill({ strength }: { strength: number | null }) {
   if (strength === null) return <span className="badge bg-gray-100 text-gray-600">not rated</span>;
-  const tone = strength >= 4 ? "bg-green-100 text-green-800" : strength === 3 ? "bg-amber-100 text-amber-800" : "bg-orange-100 text-orange-800";
-  return <span className={`badge ${tone}`}>{strength}/5</span>;
+  const tone = strength === 3 ? "bg-green-100 text-green-800" : strength === 2 ? "bg-amber-100 text-amber-800" : "bg-orange-100 text-orange-800";
+  return <span className={`badge ${tone}`}>{strength}/3</span>;
 }

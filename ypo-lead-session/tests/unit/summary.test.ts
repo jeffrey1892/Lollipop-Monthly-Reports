@@ -22,10 +22,10 @@ const data: EventData = {
   participants: [P("a", "Ann Able", 1), P("b", "Bob Baker", 2), P("c", "Cy Cole", 3), P("g", "Gus Guest", 0, "guest")],
   needs: [N("na", "a", "Find investors"), N("nb", "b", "Hire a CFO")],
   leads: [
-    L("l1", "na", "b", 2),
-    L("l2", "na", "c", 5, { outreach_subject: "Saved subject", outreach_body: "Saved body" }),
+    L("l1", "na", "b", 1),
+    L("l2", "na", "c", 3, { outreach_subject: "Saved subject", outreach_body: "Saved body" }),
     L("l3", "na", "g", null, { source: "giver", giver_note: "my uncle" }),
-    L("l4", "nb", "a", 4, { giver_note: "Great CFO I know" }),
+    L("l4", "nb", "a", 2, { giver_note: "Great CFO I know" }),
   ],
   notes: [
     NT("n1", "na", "b", "Shared idea for Ann", "shared"),
@@ -51,7 +51,7 @@ describe("personal summary", () => {
 
   it("sorts leads strongest first with unrated last, and takes facts from the database", () => {
     expect(c.leads.map((l) => l.giverName)).toEqual(["Cy Cole", "Bob Baker", "Gus Guest"]);
-    expect(c.leads[0].strength).toBe(5);
+    expect(c.leads[0].strength).toBe(3);
     expect(c.leads[0].giverEmail).toBe("c@x.com");
     expect(c.leads[2].giverNote).toBe("my uncle");
   });
@@ -86,7 +86,7 @@ describe("group digest", () => {
       { title: "T", startsAt: t, endsAt: null, timezone: "America/New_York", location: "", appUrl: "http://x" },
       { overview: "Overview", totalLeads: facts.totalLeads, people: facts.people },
     );
-    expect(email.html).not.toMatch(/★|\/5|Shared idea|private/);
+    expect(email.html).not.toMatch(/★|\/3|Shared idea|private/);
     expect(email.text).toContain("3 lead(s)");
   });
 });
@@ -143,6 +143,6 @@ describe("PowerPoint layout", () => {
     expect(slide(4)).toContain("Last presenter");
     // No leads on the slides, even though Ann has three
     expect(slide(3)).not.toContain("LEADS");
-    expect(slide(3)).not.toContain("5/5");
+    expect(slide(3)).not.toContain("3/3");
   });
 });

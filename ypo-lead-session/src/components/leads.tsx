@@ -11,10 +11,8 @@ import { SavedIndicator } from "./SavedIndicator";
 type Lead = Snapshot["leads"][number];
 
 const RATINGS = [
-  { v: 5, label: "5 Strong" },
-  { v: 4, label: "4" },
-  { v: 3, label: "3" },
-  { v: 2, label: "2" },
+  { v: 3, label: "3 Strong" },
+  { v: 2, label: "2 Medium" },
   { v: 1, label: "1 Weak" },
 ];
 
@@ -75,7 +73,7 @@ export function CheckLeadsPanel({ needId, ownerId }: { needId: string; ownerId: 
         </h3>
         <span className="text-sm text-gray-600">{leadsByGiver.size} checked</span>
       </div>
-      <p className="mt-1 text-sm text-gray-600">Tick everyone who raised their hand for you, then rate each lead from 5 (strong) to 1 (weak).</p>
+      <p className="mt-1 text-sm text-gray-600">Tick everyone who raised their hand for you, then rate each lead from 3 (strong) to 1 (weak).</p>
       {offers.length > 0 && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {offers.length} {offers.length === 1 ? "person says" : "people say"} they have a lead for you. Rate {offers.length === 1 ? "it" : "them"} below.

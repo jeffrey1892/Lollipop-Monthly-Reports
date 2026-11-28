@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { getEventBySlug, getNeedByParticipant } from "@/lib/repo";
 import type { Category } from "@/lib/types";
@@ -9,6 +10,9 @@ export default async function RegisterPage({ params, searchParams }: { params: P
   const event = (await getEventBySlug(slug))!;
   const viewer = await getViewer(slug);
   const need = viewer?.participant ? await getNeedByParticipant(viewer.participant.id) : null;
+  // Already registered with a need: skip the form and go straight to the app's home screen (with the menu).
+  // They can still edit their need on the My Need tab.
+  if (viewer?.participant && need) redirect(`/e/${slug}/live`);
   const initial = viewer?.participant
     ? {
         name: viewer.participant.name,

@@ -45,12 +45,12 @@ export function escapeHtml(s: string): string {
 
 export function stars(n: number | null): string {
   if (n === null) return "not rated";
-  return "★".repeat(n) + "☆".repeat(5 - n);
+  return "★".repeat(n) + "☆".repeat(3 - n);
 }
 
 export function strengthLabel(n: number | null): string {
   if (n === null) return "not rated";
-  if (n === 5) return "5 · Strong";
-  if (n === 1) return "1 · Weak";
-  return String(n);
+  if (n === 3) return "3 · Strong";
+  if (n === 2) return "2 · Medium";
+  return "1 · Weak";
 }

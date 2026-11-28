@@ -60,6 +60,12 @@ test("register → sign in by email → offer and rate leads → notes → Power
   const cookie = (await page.context().cookies()).find((c) => c.name === "ypo_session")!;
   expect(Math.abs(cookie.expires * 1000 - Date.parse("2027-01-31T05:00:00Z"))).toBeLessThan(5000);
 
+  // Coming back to the registration link or sign-in page takes her straight to the home screen.
+  await page.goto(`/e/${SLUG}/register`);
+  await expect(page).toHaveURL(/\/live$/);
+  await page.goto(`/e/${SLUG}/login`);
+  await expect(page).toHaveURL(/\/live$/);
+
   // 2. She edits her need on My Need; it autosaves.
   await page.getByRole("link", { name: "My Need" }).click();
   await page.getByLabel("Headline").fill("Find healthcare family-office investors");
@@ -91,8 +97,8 @@ test("register → sign in by email → offer and rate leads → notes → Power
   await page.goto(`/e/${SLUG}/live`);
   await expect(page.getByText("Check your leads")).toBeVisible();
   await expect(page.getByText("“My old boss runs a family office”")).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("button", { name: "5 Strong" }).click();
-  await expect.poll(async () => (await sql`select strength from leads`)[0]?.strength).toBe(5);
+  await page.getByRole("button", { name: "3 Strong" }).click();
+  await expect.poll(async () => (await sql`select strength from leads`)[0]?.strength).toBe(3);
 
   // 7. Bob cannot rate Ann's leads, and Ann cannot offer a lead on her own need.
   const [needAnn] = await sql`select n.id from needs n join participants p on p.id = n.participant_id where p.email = 'ann@example.com'`;
@@ -131,7 +137,7 @@ test("register → sign in by email → offer and rate leads → notes → Power
   expect(slide(3)).toContain("UP NEXT");
   expect(slide(3)).toContain(">Bob B.<");
   expect(slide(3)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
-  expect(slide(3)).not.toContain("5/5"); // leads aren't shown in the deck
+  expect(slide(3)).not.toContain("3/3"); // leads aren't shown in the deck
 
   // 10b. "Email it to me now" sends the deck to the facilitator.
   await fac.getByRole("button", { name: "Email it to me now" }).click();
@@ -157,7 +163,7 @@ test("register → sign in by email → offer and rate leads → notes → Power
     "personal:bob@example.com",
   ]);
   const annMail = (await sql`select text_body from email_log where kind = 'personal' and to_email = 'ann@example.com'`)[0].text_body as string;
-  expect(annMail).toContain("Bob Baker (★★★★★)");
+  expect(annMail).toContain("Bob Baker (★★★)");
   expect(annMail).toContain("My old boss runs a family office");
   expect(annMail).toContain("Follow up with Bob on Monday"); // her own private note, only to her
   const bobMail = (await sql`select text_body from email_log where kind = 'personal' and to_email = 'bob@example.com'`)[0].text_body as string;

@@ -16,8 +16,9 @@ describe("registerSchema", () => {
 
 describe("leadSchema", () => {
   const id = "3f2b8f2e-8a5e-4c1b-9f0e-0f6d2a1b7c3d";
-  it("accepts 1–5 or null (checked but not rated)", () => {
-    expect(leadSchema.safeParse({ needId: id, giverId: id, strength: 5 }).success).toBe(true);
+  it("accepts 1–3 or null (checked but not rated)", () => {
+    expect(leadSchema.safeParse({ needId: id, giverId: id, strength: 3 }).success).toBe(true);
+    expect(leadSchema.safeParse({ needId: id, giverId: id, strength: 4 }).success).toBe(false);
     expect(leadSchema.safeParse({ needId: id, giverId: id, strength: null }).success).toBe(true);
     expect(leadSchema.safeParse({ needId: id, giverId: id, strength: 6 }).success).toBe(false);
     expect(leadSchema.safeParse({ needId: id, giverId: id, strength: 0 }).success).toBe(false);

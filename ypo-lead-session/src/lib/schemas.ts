@@ -27,7 +27,7 @@ export const needUpdateSchema = z.object({
   description: z.string().trim().max(2000).default(""),
 });
 
-export const strengthSchema = z.number().int().min(1).max(5);
+export const strengthSchema = z.number().int().min(1).max(3); // 3 = strong, 1 = weak
 
 export const leadSchema = z.object({
   needId: z.uuid(),
