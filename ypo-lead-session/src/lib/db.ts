@@ -12,6 +12,8 @@ function create() {
     idle_timeout: 20,
     // Supabase's transaction pooler (port 6543) does not support prepared statements.
     prepare: !env.databaseUrl.includes(":6543"),
+    // Supabase expects encrypted connections.
+    ssl: /supabase\.(co|com)/.test(env.databaseUrl) ? "require" : undefined,
     onnotice: () => {},
   });
 }

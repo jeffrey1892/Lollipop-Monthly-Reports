@@ -69,6 +69,9 @@ npm run build && npm run test:e2e   # full browser test (uses database "ypo_e2e"
 
 ## Deploy (Supabase + Vercel + Resend + Anthropic)
 
+For a quick test deployment with no command line, follow `docs/put-it-online-for-testing.md`. It uses `supabase/setup-all.sql`, a single file you paste into the Supabase SQL editor. Regenerate that file with `npx tsx scripts/build-setup-sql.ts` after adding a migration.
+
+
 1. **Supabase**
    1. Create a project.
    2. Copy the connection strings from Project Settings → Database. Use the **transaction pooler** string (port 6543) as `DATABASE_URL` on Vercel.

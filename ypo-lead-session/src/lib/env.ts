@@ -8,7 +8,12 @@ export const env = {
   anthropicModel: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
   resendKey: process.env.RESEND_API_KEY ?? "",
   emailFrom: process.env.EMAIL_FROM || "YPO Lead Session <onboarding@resend.dev>",
-  appBaseUrl: (process.env.APP_BASE_URL || "http://localhost:3100").replace(/\/$/, ""),
+  // On Vercel, fall back to the project's production address so APP_BASE_URL is optional.
+  appBaseUrl: (
+    process.env.APP_BASE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "http://localhost:3100"
+  ).replace(/\/$/, ""),
   adminEmails: (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
