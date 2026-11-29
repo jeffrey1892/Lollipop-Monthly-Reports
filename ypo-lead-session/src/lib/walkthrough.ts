@@ -29,13 +29,18 @@ export function walkthroughSteps(opts: { sendDelayMinutes: number; signInUntil: 
     },
     {
       icon: "🎤",
+      title: "During the session",
+      body: "Phones down. Raise your hand and hold up your name tag if you can help. On your turn, snap one photo of the hands.",
+    },
+    {
+      icon: "✅",
       title: "Check your leads",
-      body: "Snap a photo of the raised hands and name tags. Then tick each person here and rate the lead 3 to 1.",
+      body: "After the session, open My Need and tick each person in your photo. Rate each lead 3 (strong) to 1 (weak).",
     },
     {
       icon: "🙋",
       title: "Offer a lead",
-      body: "Can you help someone? Tick “I have a lead for…”, rate it 3 (strong) to 1 (weak) and add a quick note.",
+      body: "Can you help someone? Browse the Index, tick “I have a lead for…”, rate it and add a quick note.",
     },
     {
       icon: "📇",

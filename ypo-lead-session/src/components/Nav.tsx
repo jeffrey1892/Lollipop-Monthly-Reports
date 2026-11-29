@@ -14,11 +14,12 @@ export function Nav() {
   const { snap, offline, pending } = useEvent();
   const path = usePathname();
   const slug = snap.event.slug;
+  // Members: My Need (home) and Index. Facilitators also get Admin and Live (the session screen / projector backup).
   const tabs = [
-    { href: `/e/${slug}/live`, label: "Live" },
-    { href: `/e/${slug}/needs`, label: "Index" },
-    { href: `/e/${slug}/me`, label: "My Need" },
     ...(snap.viewer.isAdminEmail ? [{ href: `/e/${slug}/admin`, label: "Admin" }] : []),
+    ...(snap.viewer.isAdmin ? [{ href: `/e/${slug}/live`, label: "Live" }] : []),
+    { href: `/e/${slug}/me`, label: "My Need" },
+    { href: `/e/${slug}/needs`, label: "Index" },
   ];
   const isActive = (href: string) => path === href || path.startsWith(`${href}/`) || (href.endsWith("/admin") && path.endsWith("/qr"));
 

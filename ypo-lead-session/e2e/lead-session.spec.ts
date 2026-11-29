@@ -33,16 +33,18 @@ async function newPage(browser: Browser) {
 test("register → sign in by email → offer and rate leads → notes → PowerPoint → automatic summaries", async ({ page, browser, request }) => {
   // 1. Ann registers, signs out, and signs back in with just her email.
   await register(page, { name: "Ann Able", email: "Ann@Example.com", chapter: "Boston", title: "Find healthcare investors", category: /^Fundraising$/ });
+  // Members land on My Need (their home); Live is facilitator-only.
   await page.goto(`/e/${SLUG}/live`);
+  await expect(page).toHaveURL(/\/me$/);
   // First time in: the short walkthrough opens by itself.
   const tour = page.getByRole("dialog");
-  await expect(tour.getByText("Welcome, Ann · 1 of 7")).toBeVisible();
+  await expect(tour.getByText("Welcome, Ann · 1 of 8")).toBeVisible();
   await expect(tour.getByRole("heading", { name: "Share your need" })).toBeVisible();
   await tour.getByRole("button", { name: "Next →" }).click();
-  await expect(tour.getByRole("heading", { name: "Check your leads" })).toBeVisible();
+  await expect(tour.getByRole("heading", { name: "During the session" })).toBeVisible();
   await tour.getByRole("button", { name: "← Back" }).click();
   await expect(tour.getByRole("heading", { name: "Share your need" })).toBeVisible();
-  for (let i = 0; i < 6; i++) await tour.getByRole("button", { name: "Next →" }).click();
+  for (let i = 0; i < 7; i++) await tour.getByRole("button", { name: "Next →" }).click();
   await expect(tour.getByRole("heading", { name: "Get your summary" })).toBeVisible();
   await expect(tour.getByText(/You stay signed in through Jan 30/)).toBeVisible();
   await tour.getByRole("button", { name: "Done" }).click();
@@ -50,7 +52,8 @@ test("register → sign in by email → offer and rate leads → notes → Power
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await signIn(page, "ann@example.com");
-  await expect(page).toHaveURL(/\/live$/);
+  await expect(page).toHaveURL(/\/me$/);
+  await expect(page.getByRole("link", { name: "Live" })).toHaveCount(0); // no Live tab for members
   // It doesn't open again, but the How it works button brings it back.
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "How it works" }).click();
@@ -62,12 +65,12 @@ test("register → sign in by email → offer and rate leads → notes → Power
 
   // Coming back to the registration link or sign-in page takes her straight to the home screen.
   await page.goto(`/e/${SLUG}/register`);
-  await expect(page).toHaveURL(/\/live$/);
+  await expect(page).toHaveURL(/\/me$/);
   await page.goto(`/e/${SLUG}/login`);
-  await expect(page).toHaveURL(/\/live$/);
+  await expect(page).toHaveURL(/\/me$/);
 
   // 2. She edits her need on My Need; it autosaves.
-  await page.getByRole("link", { name: "My Need" }).click();
+  await expect(page.getByRole("link", { name: /Browse everyone's needs/ })).toBeVisible();
   await page.getByLabel("Headline").fill("Find healthcare family-office investors");
   await expect(page.getByText("Saved ✓").first()).toBeVisible();
   expect((await sql`select title from needs`)[0].title).toBe("Find healthcare family-office investors");
@@ -85,20 +88,19 @@ test("register → sign in by email → offer and rate leads → notes → Power
   await fac.getByRole("button", { name: "3. Go live" }).click();
   await expect(fac.locator(".badge", { hasText: /^Live$/ })).toBeVisible();
 
-  // 5. Bob sees Ann presenting and checks "I have a lead for Ann" with a note.
-  await bob.goto(`/e/${SLUG}/live`);
+  // 5. After the session, Bob browses the Index and offers Ann a lead with a rating and a note.
+  await bob.goto(`/e/${SLUG}/needs`);
   await bob.getByRole("dialog").getByRole("button", { name: "Skip" }).click();
-  await expect(bob.getByRole("heading", { name: "Ann Able" })).toBeVisible();
   await bob.getByText("I have a lead for Ann").click();
   await bob.getByRole("group", { name: "Rate your lead" }).getByRole("button", { name: "2 Medium" }).click();
   await expect.poll(async () => (await sql`select giver_strength from leads`)[0]?.giver_strength).toBe(2);
   await bob.getByPlaceholder("Who or what is the lead?").fill("My old boss runs a family office");
   await expect(bob.getByText("Saved ✓").first()).toBeVisible();
 
-  // 6. Ann sees the offer arrive and rates it 5.
-  await page.goto(`/e/${SLUG}/live`);
-  await expect(page.getByText("Check your leads")).toBeVisible();
-  await expect(page.getByText("“My old boss runs a family office”")).toBeVisible({ timeout: 10_000 });
+  // 6. Ann opens My Need, sees the offer in "Check your leads" and rates it 3.
+  await page.goto(`/e/${SLUG}/me`);
+  await expect(page.getByText("Check your leads", { exact: true })).toBeVisible();
+  await expect(page.getByText("“My old boss runs a family office”").first()).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("Their rating: 2/3.")).toBeVisible();
   await page.getByRole("button", { name: "3 Strong" }).click();
   await expect.poll(async () => (await sql`select strength from leads`)[0]?.strength).toBe(3);
@@ -114,7 +116,8 @@ test("register → sign in by email → offer and rate leads → notes → Power
   const withdraw = await bob.request.post(`/api/e/${SLUG}/offers`, { data: { needId: needAnn.id, checked: false } });
   expect(withdraw.status()).toBe(409);
 
-  // 8. Notes autosave and survive a reload; private by default.
+  // 8. Notes autosave and survive a reload; private by default. (Ann takes a note on Bob's need.)
+  await page.goto(`/e/${SLUG}/needs/${bobRow.id}`);
   await page.getByLabel("My notes on this need").fill("Follow up with Bob on Monday");
   await expect(page.getByText("Saved ✓").last()).toBeVisible();
   await page.reload();

@@ -23,6 +23,9 @@ Create this event automatically on first run, with slug `ypo-week-2-lead-session
 
 ## 1. How the session works
 
+**Phones down in the room.** The PowerPoint runs the session. Members don't use the app during it: people with a lead raise their hand and hold up their name tag, and someone snaps one photo of the hands on each presenter's turn. All app work happens afterwards (by Friday): presenters tick the people in their photo on My Need, and anyone can browse the Index to offer leads. Members see only **My Need** (their home) and **Index**; **Live** is facilitator-only. The PowerPoint cover says "Phones down" and the closing slide lists the next steps.
+
+
 1. **Before the session**, each participant scans a QR code or opens a link, registers with their **name, email, chapter, and need**, and chooses a **need category**: *Professional Services*, *Fundraising*, or *Other*. They can sign back in later to edit their need.
 2. **During the session**, each participant presents their need in turn. People in the room who have a lead raise their hand. Each signed-in participant checks the leads that apply to **their own need**: they **tick the names of the people who raised their hands** for them and rate each lead from **3 (strong) to 1 (weak)**. Any participant can also **check a box on someone else's need to say "I have a lead for you"**, with an optional one-line note on what the lead is. The person with the need sees each offer and rates it. The facilitator can record or correct leads for anyone. Participants can also **take notes** on anyone's need.
 3. **Once the leads are in**, the facilitator clicks **Generate PowerPoint** and downloads a deck with one slide per participant showing their name, their need, and their leads. The deck is built from whatever is in the database at the moment of the click.

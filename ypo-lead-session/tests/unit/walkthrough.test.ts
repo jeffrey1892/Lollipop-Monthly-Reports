@@ -8,6 +8,7 @@ describe("How it works walkthrough", () => {
   it("has one page per feature", () => {
     expect(steps.map((s) => s.title)).toEqual([
       "Share your need",
+      "During the session",
       "Check your leads",
       "Offer a lead",
       "Browse the Index",
@@ -32,8 +33,8 @@ describe("How it works walkthrough", () => {
   });
 
   it("states the real send day and sign-in date", () => {
-    expect(steps[6].body).toBe("On Saturday, Jan 23, we email your leads and drafts. You stay signed in through Jan 30.");
+    expect(steps[7].body).toBe("On Saturday, Jan 23, we email your leads and drafts. You stay signed in through Jan 30.");
     const noDate = walkthroughSteps({ sendDelayMinutes: 30, signInUntil: null, summariesSendAt: null, timezone: tz });
-    expect(noDate[6].body).toBe("30 minutes after the session closes, we email your leads and drafts. You stay signed in for 30 days.");
+    expect(noDate[7].body).toBe("30 minutes after the session closes, we email your leads and drafts. You stay signed in for 30 days.");
   });
 });

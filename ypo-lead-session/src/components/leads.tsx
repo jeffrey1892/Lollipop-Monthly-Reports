@@ -73,7 +73,7 @@ export function CheckLeadsPanel({ needId, ownerId }: { needId: string; ownerId: 
         </h3>
         <span className="text-sm text-gray-600">{leadsByGiver.size} checked</span>
       </div>
-      <p className="mt-1 text-sm text-gray-600">Tick everyone who raised their hand for you, then rate each lead from 3 (strong) to 1 (weak).</p>
+      <p className="mt-1 text-sm text-gray-600">Use your photo: tick everyone who raised their hand for you, then rate each lead from 3 (strong) to 1 (weak).</p>
       {offers.length > 0 && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {offers.length} {offers.length === 1 ? "person says" : "people say"} they have a lead for you. Rate {offers.length === 1 ? "it" : "them"} below.

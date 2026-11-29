@@ -6,7 +6,7 @@ export default async function LoginPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   // Already signed in: go straight to the app's home screen.
   const viewer = await getViewer(slug);
-  if (viewer) redirect(viewer.isAdminEmail || !viewer.participant ? `/e/${slug}/admin` : `/e/${slug}/live`);
+  if (viewer) redirect(viewer.isAdminEmail || !viewer.participant ? `/e/${slug}/admin` : `/e/${slug}/me`);
   return (
     <main className="mx-auto max-w-md px-4 py-8">
       <div className="card">

@@ -39,13 +39,49 @@ export function MyNeed() {
 
   return (
     <div className="space-y-5">
+      <HowToCard />
+      <div id="check-leads" className="scroll-mt-20">
+        <CheckLeadsPanel needId={need.id} ownerId={me} />
+      </div>
       <NeedEditor key={need.id} need={need} />
-      <CheckLeadsPanel needId={need.id} ownerId={me} />
       <OutreachDrafts needId={need.id} />
       <LeadsIOffered />
       <NotesIWrote />
     </div>
   );
+}
+
+/** The two things a member does after the session, at the top of their home screen. */
+function HowToCard() {
+  const { snap } = useEvent();
+  const slug = snap.event.slug;
+  const due = leadsDueLabel(snap.event.summariesSendAt, snap.event.timezone);
+  return (
+    <section className="card border-l-4 border-l-crimson" aria-labelledby="howto">
+      <h1 id="howto" className="text-xl font-bold">
+        Welcome, {snap.viewer.name.split(" ")[0]}
+      </h1>
+      <p className="mt-1 text-gray-700">
+        During the session, phones down: just listen, and raise your hand with your name tag if you can help. When it&apos;s your turn, have someone snap one photo of the hands.
+      </p>
+      <p className="mt-2 font-semibold text-gray-800">After the session{due ? `, by ${due}` : ""}:</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <a href="#check-leads" className="btn btn-primary">
+          Check your leads from your photo
+        </a>
+        <Link href={`/e/${slug}/needs`} className="btn btn-secondary">
+          Browse everyone&apos;s needs →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** "Friday, Jan 22": the day before summaries go out. */
+function leadsDueLabel(summariesSendAt: string | null, tz: string): string | null {
+  if (!summariesSendAt) return null;
+  const d = new Date(new Date(summariesSendAt).getTime() - 24 * 3600 * 1000);
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: tz }).format(d);
 }
 
 function NeedEditor({ need }: { need: Snapshot["needs"][number] }) {

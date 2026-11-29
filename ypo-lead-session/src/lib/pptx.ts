@@ -1,6 +1,7 @@
 // The session deck, built from current data:
-//   1. an opening slide (logos, title, date, time, place)
-//   2. one numbered slide per person with their name, chapter and need (no leads: those are captured after the session)
+//   1. an opening slide (logos, title, date, time, place, how the session works, one big "Download App" QR code)
+//   2. one numbered slide per person
+//   3. a closing slide with next steps (enter leads in the app, summary arrives by email) with their name, chapter and need (no leads: those are captured after the session)
 import PptxGenJS from "pptxgenjs";
 import QRCode from "qrcode";
 import { env } from "./env";
@@ -42,6 +43,13 @@ export function registerUrl(slug: string): string {
 async function qrImage(url: string): Promise<string> {
   const png = await QRCode.toBuffer(url, { type: "png", width: 600, margin: 1, errorCorrectionLevel: "M" });
   return `image/png;base64,${png.toString("base64")}`;
+}
+
+/** "Friday, Jan 22": the day before summaries go out, as the deadline for entering leads. */
+export function leadsDueLabel(event: Pick<EventRow, "summaries_send_at" | "timezone">): string | null {
+  if (!event.summaries_send_at) return null;
+  const d = new Date(new Date(event.summaries_send_at).getTime() - 24 * 3600 * 1000);
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: event.timezone }).format(d);
 }
 
 export function deckFileName(event: EventRow): string {
@@ -92,6 +100,7 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
   const whenWhere = eventWhenWhere({ startsAt: event.starts_at, endsAt: event.ends_at, timezone: event.timezone, location: event.location });
   const link = registerUrl(event.slug);
   const qr = await qrImage(link);
+  const due = leadsDueLabel(event);
 
   // 1. Opening slide: logos and event details on the left, one big "Download App" QR code on the right
   {
@@ -107,14 +116,15 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
     slide.addText(whenWhere, { x: 0.6, y: 4.0, w: leftW, h: 0.8, align: "center", fontFace: FONT, fontSize: 16, color: GRAY, fit: "shrink" });
     slide.addText(
       [
-        { text: "Come up when your number is next", options: { breakLine: true } },
-        { text: "Under a minute each", options: { breakLine: true } },
-        { text: "Can help? Raise your hand and hold up your name tag", options: {} },
+        { text: "Phones down: just listen", options: { bold: true, breakLine: true } },
+        { text: "Come up when your number is next · under a minute each", options: { breakLine: true } },
+        { text: "Can help? Raise your hand and hold up your name tag", options: { breakLine: true } },
+        { text: "On your turn, have someone snap one photo of the hands", options: {} },
       ],
-      { x: 0.6, y: 4.95, w: leftW, h: 1.2, align: "center", fontFace: FONT, fontSize: 16, color: DARK, paraSpaceAfter: 4 },
+      { x: 0.6, y: 4.85, w: leftW, h: 1.45, align: "center", fontFace: FONT, fontSize: 16, color: DARK, paraSpaceAfter: 3 },
     );
-    slide.addText(`${total} ${total === 1 ? "member" : "members"} sharing needs today`, {
-      x: 0.6, y: 6.3, w: leftW, h: 0.4, align: "center", fontFace: FONT, fontSize: 14, italic: true, color: GRAY,
+    slide.addText(`${total} ${total === 1 ? "member" : "members"} sharing needs today · enter your leads in the app${due ? ` by ${due}` : " afterwards"}`, {
+      x: 0.6, y: 6.4, w: leftW, h: 0.4, align: "center", fontFace: FONT, fontSize: 13, italic: true, color: GRAY,
     });
     // One big "Download App" QR code
     slide.addShape(pptx.ShapeType.rect, { x: 9.55, y: 0.75, w: 3.4, h: 6.0, fill: { color: "F9F2F3" }, line: { color: "E8C9CE" } });
@@ -184,6 +194,32 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
         );
       });
     }
+  }
+
+  // 3. Closing slide: what to do next
+  {
+    const slide = pptx.addSlide();
+    slide.background = { color: "FFFFFF" };
+    topBar(pptx, slide);
+    slide.addText("Thank you!", { x: 0.6, y: 0.7, w: W - 1.2, h: 1.0, align: "center", fontFace: FONT, fontSize: 48, bold: true, color: CRIMSON });
+    slide.addText(`Next steps${due ? `, by ${due}` : ""}`, { x: 0.6, y: 1.75, w: W - 1.2, h: 0.6, align: "center", fontFace: FONT, fontSize: 24, color: DARK });
+    slide.addText(
+      [
+        { text: "Presented today? ", options: { bold: true } },
+        { text: "Open the app → My Need → tick everyone in your photo and rate each lead 3 to 1.", options: { breakLine: true } },
+        { text: "Can help someone? ", options: { bold: true } },
+        { text: "Browse the Index and tap “I have a lead for…”.", options: { breakLine: true } },
+        { text: "Your summary ", options: { bold: true } },
+        {
+          text: event.summaries_send_at
+            ? `arrives by email on ${new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: event.timezone }).format(new Date(event.summaries_send_at))}, with your leads and ready-to-paste follow-up emails.`
+            : "arrives by email with your leads and ready-to-paste follow-up emails.",
+          options: {},
+        },
+      ],
+      { x: 1.2, y: 2.75, w: W - 2.4, h: 2.9, fontFace: FONT, fontSize: 20, color: DARK, valign: "top", paraSpaceAfter: 14, bullet: { type: "number" } },
+    );
+    slide.addText(link.replace(/^https?:\/\//, ""), { x: 0.6, y: 6.2, w: W - 1.2, h: 0.5, align: "center", fontFace: FONT, fontSize: 16, bold: true, color: CRIMSON });
   }
 
   const out = await pptx.write({ outputType: "nodebuffer" });

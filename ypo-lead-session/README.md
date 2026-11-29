@@ -10,7 +10,8 @@ Web app for the **HBS YPO program, Week 2: Lead Session**:
 
 - **Registration by QR code:** people enter their name, email, chapter and need, and pick a category: Professional Services, Fundraising or Other.
 - **Email-only sign-in:** no password and no emailed code. People stay signed in **through January 30, 2027** (until midnight ET). You can change this in Admin → Event setup.
-- **Live board:** the facilitator moves through presenters, and every phone can follow along.
+- **Phones down during the session:** the PowerPoint runs the room. Members don't use the app during the session; presenters have someone snap one photo of the raised hands and name tags.
+- **After the session (by Friday):** presenters tick the people in their photo on **My Need** and rate each lead 3 to 1, and anyone can browse the **Index** and tap "I have a lead for…". Members' tabs are just **My Need** (home) and **Index**. **Live** is a facilitator-only screen and projector backup.
   - The presenter ticks the people who raised their hands and rates each lead from **3 (strong) to 1 (weak)**.
   - Anyone else can tick **"I have a lead for you"**, optionally adding a note on what the lead is. The presenter then rates it.
   - Changes appear on every device within seconds.

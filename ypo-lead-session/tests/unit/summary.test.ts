@@ -133,13 +133,16 @@ describe("PowerPoint layout", () => {
     fs.writeFileSync(file, buf);
     const slide = (n: number) => execFileSync("unzip", ["-p", file, `ppt/slides/slide${n}.xml`]).toString();
     const count = execFileSync("unzip", ["-l", file]).toString().match(/ppt\/slides\/slide\d+\.xml/g)!.length;
-    expect(count).toBe(3); // opening + 2 people
+    expect(count).toBe(4); // opening + 2 people + closing
     expect(slide(1)).toContain("Needs &amp; Leads");
     expect(slide(1)).toContain("Tata 100 (downstairs)");
     expect(slide(1)).toContain("Download App"); // one big QR code, on the cover only
     expect(slide(2)).not.toContain("App Download");
     expect(slide(2)).not.toContain("<p:pic>"); // no images (no QR) on person slides
-    expect([1, 2, 3].some((n) => slide(n).includes("Speaking order"))).toBe(false);
+    expect([1, 2, 3, 4].some((n) => slide(n).includes("Speaking order"))).toBe(false);
+    expect(slide(1)).toContain("Phones down");
+    expect(slide(4)).toContain("Thank you!");
+    expect(slide(4)).toContain("Next steps");
     expect(slide(2)).toContain("Ann Able");
     expect(slide(2)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
     expect(slide(2)).toContain("UP NEXT");
