@@ -168,7 +168,8 @@ All database access goes through server routes and server actions using the serv
 - Event status controls: open registration, lock registration, start the live session, close the session.
 - **Generate PowerPoint**: a single button. One click builds the deck on the server with `pptxgenjs` from the current data and downloads it as `YPO-Week2-Lead-Session-YYYY-MM-DD.pptx`. There are no other slides or versions.
   - A clean 16:9 deck in HBS crimson (`#A51C30`), white, and dark gray.
-  - Slide 1, opening: HBS and YPO logos, "Needs & Leads", the event title, date, time and location, and a one-line reminder of how it works.
+  - Slide 1, opening: HBS and YPO logos, "Needs & Leads", the event title, date, time and location, a short reminder of how it works, and a large registration QR code on the right ("Not registered yet? Scan to share your need").
+  - Every person slide: a small registration QR code in the bottom-left corner labelled "App Download".
   - Then one slide per participant, in speaking order, showing:
     - Their **number** in a crimson circle, then **name**, large, and chapter
     - **Need**: title and description; shrink the font to fit long text

@@ -136,6 +136,10 @@ describe("PowerPoint layout", () => {
     expect(count).toBe(3); // opening + 2 people
     expect(slide(1)).toContain("Needs &amp; Leads");
     expect(slide(1)).toContain("Tata 100 (downstairs)");
+    expect(slide(1)).toContain("Scan to share your need"); // QR code on the cover
+    expect(slide(2)).toContain("App Download"); // and bottom-left on each person's slide
+    const media = execFileSync("unzip", ["-l", file]).toString().match(/ppt\/media\/image[^\s]*/g) ?? [];
+    expect(media.length).toBeGreaterThanOrEqual(3); // two logos + the QR code
     expect([1, 2, 3].some((n) => slide(n).includes("Speaking order"))).toBe(false);
     expect(slide(2)).toContain("Ann Able");
     expect(slide(2)).toContain(" of 2</a:t>"); // "1" large, " of 2" smaller
