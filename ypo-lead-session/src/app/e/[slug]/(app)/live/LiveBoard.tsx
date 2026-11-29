@@ -11,7 +11,9 @@ export function LiveBoard({ projector }: { projector: boolean }) {
   const { snap, patch, refresh } = useEvent();
   const slug = snap.event.slug;
   const isAdmin = snap.viewer.isAdmin;
-  const [follow, setFollow] = useState(true);
+  // Members browse freely by default: their screen is not locked to the current presenter.
+  // They can tick "Follow the facilitator" to have it move along with the session.
+  const [follow, setFollow] = useState(false);
   const [localId, setLocalId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,10 +28,16 @@ export function LiveBoard({ projector }: { projector: boolean }) {
   const idx = presenters.findIndex((p) => p.id === currentId);
   const current = idx >= 0 ? presenters[idx] : presenters[0];
   const need = current ? needByOwner.get(current.id) : undefined;
+  const presenting = presenters.find((p) => p.id === followedId);
 
   useEffect(() => {
     if (follow) setLocalId(null);
   }, [follow]);
+
+  // Not following: start on whoever is presenting when the page opens, then stay put until the member moves.
+  useEffect(() => {
+    if (!isAdmin && !follow && !localId && followedId) setLocalId(followedId);
+  }, [isAdmin, follow, localId, followedId]);
 
   async function go(id: string | null) {
     if (!id) return;
@@ -119,6 +127,16 @@ export function LiveBoard({ projector }: { projector: boolean }) {
           )}
         </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
+        {!isAdmin && !follow && presenting && presenting.id !== current.id && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            <span>
+              <span className="font-semibold">Now presenting:</span> {presenting.name}
+            </span>
+            <button type="button" className="btn btn-secondary min-h-9 px-3 text-sm" onClick={() => setLocalId(presenting.id)}>
+              Go to {presenting.name.split(" ")[0]} →
+            </button>
+          </div>
+        )}
 
         <article className="card border-t-4 border-t-crimson" aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
@@ -157,6 +175,7 @@ export function LiveBoard({ projector }: { projector: boolean }) {
                 >
                   <span className="w-6 text-right text-sm text-gray-500">{i + 1}.</span>
                   <span className="flex-1 truncate">{p.name}</span>
+                  {p.id === followedId && <span className="badge bg-crimson text-white">Now</span>}
                   {count > 0 && <span className="badge bg-gray-100 text-gray-700">{count}</span>}
                 </button>
               </li>

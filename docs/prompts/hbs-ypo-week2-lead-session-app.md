@@ -140,7 +140,7 @@ All database access goes through server routes and server actions using the serv
   - The presenter's panel updates in real time, so the presenter can rate offers as hands go up.
 - **Realtime**: after each lead change, the server sends a "leads changed" message on a Supabase Realtime Broadcast channel for the event. The message carries no personal data, and clients refetch from the API when they receive it, so changes show up on every device within about 1 second. Use optimistic UI, retry on failure, and show an offline banner that queues writes in IndexedDB and syncs on reconnect.
 - **Notes panel**: a notes box on each presenter card with a Private/Shared toggle. **Notes are private by default**; a note becomes visible to others only if its author switches it to Shared. Show a small lock icon on private notes. It autosaves after 800 ms of inactivity, with a "Saved ✓" indicator. Show shared notes from others underneath, with author and time.
-- **Follow mode**: participants' screens can follow the facilitator's current presenter, or they can browse on their own.
+- **Browsing**: members are not locked to the current presenter. Their screen opens on whoever is presenting and then stays where they are; they can move to any need. A "Now presenting: Name · Go to Name →" banner and a "Now" badge in the presenter list show who is up. An optional "Follow the facilitator" checkbox (off by default) makes their screen move with the session.
 - **Projector view** at `/e/[slug]/live?display=projector`: read-only, large type, showing the current presenter's need and a live count and list of leads.
 
 ### D. Index tab: `/e/[slug]/needs`
