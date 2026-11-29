@@ -18,9 +18,6 @@ const W = 13.33; // LAYOUT_WIDE, inches
 const H = 7.5;
 const PANEL_W = W * 0.15 * 1.15; // "Up next" column: 15% of the slide, made 15% wider (about 17%)
 const PANEL_X = W - PANEL_W;
-// Bottom-left "App Download" QR code on each person's slide
-const QR_SIZE = 1.05;
-const QR_TOP = H - 0.2 - QR_SIZE - 0.3; // leaves room for the label above it
 
 export interface SlideData {
   number: number; // speaking order, from 1
@@ -96,7 +93,7 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
   const link = registerUrl(event.slug);
   const qr = await qrImage(link);
 
-  // 1. Opening slide: logos and event details on the left, a large registration QR code on the right
+  // 1. Opening slide: logos and event details on the left, one big "Download App" QR code on the right
   {
     const slide = pptx.addSlide();
     slide.background = { color: "FFFFFF" };
@@ -119,12 +116,12 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
     slide.addText(`${total} ${total === 1 ? "member" : "members"} sharing needs today`, {
       x: 0.6, y: 6.3, w: leftW, h: 0.4, align: "center", fontFace: FONT, fontSize: 14, italic: true, color: GRAY,
     });
-    // QR panel
-    slide.addShape(pptx.ShapeType.rect, { x: 9.75, y: 1.2, w: 3.1, h: 5.0, fill: { color: "F9F2F3" }, line: { color: "E8C9CE" } });
-    slide.addText("Not registered yet?", { x: 9.75, y: 1.35, w: 3.1, h: 0.45, align: "center", fontFace: FONT, fontSize: 16, bold: true, color: CRIMSON });
-    slide.addImage({ data: qr, x: 9.95, y: 1.9, w: 2.7, h: 2.7 });
-    slide.addText("Scan to share your need", { x: 9.75, y: 4.75, w: 3.1, h: 0.45, align: "center", fontFace: FONT, fontSize: 15, bold: true, color: DARK });
-    slide.addText(link.replace(/^https?:\/\//, ""), { x: 9.85, y: 5.2, w: 2.9, h: 0.85, align: "center", valign: "top", fontFace: FONT, fontSize: 10, color: GRAY, fit: "shrink" });
+    // One big "Download App" QR code
+    slide.addShape(pptx.ShapeType.rect, { x: 9.55, y: 0.75, w: 3.4, h: 6.0, fill: { color: "F9F2F3" }, line: { color: "E8C9CE" } });
+    slide.addText("Download App", { x: 9.55, y: 0.95, w: 3.4, h: 0.65, align: "center", fontFace: FONT, fontSize: 28, bold: true, color: CRIMSON });
+    slide.addImage({ data: qr, x: 9.7, y: 1.75, w: 3.1, h: 3.1 });
+    slide.addText("Scan with your phone camera", { x: 9.55, y: 5.0, w: 3.4, h: 0.45, align: "center", fontFace: FONT, fontSize: 15, color: DARK });
+    slide.addText(link.replace(/^https?:\/\//, ""), { x: 9.65, y: 5.5, w: 3.2, h: 0.9, align: "center", valign: "top", fontFace: FONT, fontSize: 10, color: GRAY, fit: "shrink" });
   }
 
   // 2. One numbered slide per person
@@ -154,14 +151,10 @@ export async function buildDeck(event: EventRow, data: EventData): Promise<Buffe
     if (s.needDescription) {
       const descY = 2.0 + titleH + 0.25;
       slide.addText(s.needDescription, {
-        x: 0.6, y: descY, w: needW, h: QR_TOP - 0.15 - descY, fontFace: FONT, color: DARK, valign: "top",
+        x: 0.6, y: descY, w: needW, h: 7.1 - descY, fontFace: FONT, color: DARK, valign: "top",
         fontSize: fitSize(s.needDescription, 26, 14, 300), fit: "shrink",
       });
     }
-
-    // Bottom-left corner: "App Download" QR code to the registration page
-    slide.addText("App Download", { x: 0.55, y: QR_TOP, w: 2.2, h: 0.28, fontFace: FONT, fontSize: 11, bold: true, color: CRIMSON });
-    slide.addImage({ data: qr, x: 0.6, y: QR_TOP + 0.3, w: QR_SIZE, h: QR_SIZE });
 
     // Right-hand column (about 17% of the slide): "3 of 12", then the next five presenters in large type
     const colW = W - PANEL_X;
