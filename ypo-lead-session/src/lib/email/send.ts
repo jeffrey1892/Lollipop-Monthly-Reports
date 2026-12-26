@@ -1,6 +1,7 @@
+import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { sql } from "../db";
-import { env } from "../env";
+import { emailProvider, env } from "../env";
 
 export interface OutgoingEmail {
   to: string;
@@ -14,12 +15,38 @@ export interface OutgoingEmail {
 }
 
 let resend: Resend | null = null;
+let gmail: Transporter | null = null;
 
-/** Sends one email. Without RESEND_API_KEY (or with EMAIL_MOCK=1) it is only logged. Every send is recorded in email_log. */
+async function sendViaGmail(msg: OutgoingEmail): Promise<string | null> {
+  gmail ??= nodemailer.createTransport({
+    // The host/port overrides exist only so tests can point at a local mail catcher.
+    host: process.env.GMAIL_SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.GMAIL_SMTP_PORT || 465),
+    secure: !process.env.GMAIL_SMTP_HOST,
+    auth: { user: env.gmailUser, pass: env.gmailAppPassword },
+  });
+  const info = await gmail.sendMail({
+    from: { name: env.emailSenderName, address: env.gmailUser },
+    to: msg.to,
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+    attachments: msg.attachments?.map((a) => ({ filename: a.filename, content: a.content })),
+  });
+  if (info.rejected?.length) throw new Error(`Email to ${msg.to} was rejected by Gmail`);
+  return info.messageId ?? null;
+}
+
+/**
+ * Sends one email through Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) or Resend (RESEND_API_KEY).
+ * With neither (or EMAIL_MOCK=1) it is only logged. Every send is recorded in email_log.
+ */
 export async function sendEmail(msg: OutgoingEmail): Promise<{ id: string | null; mocked: boolean }> {
   let id: string | null = null;
   const mocked = env.emailMock;
-  if (!mocked) {
+  if (!mocked && emailProvider() === "gmail") {
+    id = await sendViaGmail(msg);
+  } else if (!mocked) {
     resend ??= new Resend(env.resendKey);
     const { data, error } = await resend.emails.send({
       from: env.emailFrom,

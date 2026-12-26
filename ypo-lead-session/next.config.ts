@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   turbopack: { root: process.cwd() },
   // pptxgenjs is bundled (not external): its ESM build fails to load as an external module on newer Node runtimes.
-  serverExternalPackages: ["postgres"],
+  serverExternalPackages: ["postgres", "nodemailer"],
 };
 
 export default nextConfig;

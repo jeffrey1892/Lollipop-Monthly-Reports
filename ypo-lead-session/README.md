@@ -77,7 +77,15 @@ For a quick test deployment with no command line, follow `docs/put-it-online-for
    2. Copy the connection strings from Project Settings → Database. Use the **transaction pooler** string (port 6543) as `DATABASE_URL` on Vercel.
    3. Run the migrations once from your computer: `DATABASE_URL=<direct connection string> npm run db:migrate`.
    4. From Project Settings → API, copy the project URL, the anon key and the service-role key into the three `SUPABASE` variables. These turn on instant Realtime updates; without them the app checks for changes every 4 seconds.
-2. **Resend**
+2. **Email**: choose one. If both are set, Gmail is used.
+
+   **Gmail (no domain needed).** Emails come from your own Gmail address. Gmail allows about 500 a day.
+   1. Turn on 2-Step Verification for the Google account.
+   2. Create an app password at myaccount.google.com/apppasswords.
+   3. Set `GMAIL_USER` (the Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters; spaces are fine). Optionally set `EMAIL_SENDER_NAME` (default "YPO Lead Session").
+   4. Revoke the app password at the same page when the event is over.
+
+   **Resend (needs a domain you own).**
    1. Add and verify your sending domain (a few DNS records).
    2. Create an API key.
    3. Set `RESEND_API_KEY` and set `EMAIL_FROM` to an address on that domain.
