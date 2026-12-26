@@ -146,7 +146,6 @@ function SessionControls() {
 function PowerPointCard() {
   const { snap } = useEvent();
   const slug = snap.event.slug;
-  const { busy, error, message, run } = useAction();
   const people = snap.participants.filter((p) => p.role !== "guest" && snap.needs.some((n) => n.participantId === p.id)).length;
   const tz = snap.event.timezone;
   const at = (iso: string) => `${formatTime(iso, tz)} ${tzAbbrev(iso, tz)}`;
@@ -165,21 +164,11 @@ function PowerPointCard() {
         An opening slide, then one numbered slide per person ({people}) with their name, chapter and need, built from the data at the moment you click. Click again any time for the latest.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a
-          className="btn btn-primary"
-          href={`/api/e/${slug}/admin/pptx`}
-          onClick={() => {
-            // One click: download the deck, and (when email is set up) email a copy too.
-            if (emailOn) void run(async () => (await api<{ message: string }>(`/api/e/${slug}/admin/pptx/email`, {})).message);
-          }}
-        >
+        <a className="btn btn-primary" href={`/api/e/${slug}/admin/pptx`}>
           Generate PowerPoint
         </a>
       </div>
-      {emailOn && <p className="mt-2 text-sm text-gray-700">📧 Each click downloads the deck and emails a copy to {snap.viewer.email}.</p>}
       <p className="mt-2 text-sm text-gray-700">📧 {deckLine}</p>
-      {message && <p className="mt-1 text-sm text-green-700">{message}</p>}
-      {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span className="text-gray-600">CSV exports:</span>
         {(["participants", "needs", "leads", "notes"] as const).map((t) => (
